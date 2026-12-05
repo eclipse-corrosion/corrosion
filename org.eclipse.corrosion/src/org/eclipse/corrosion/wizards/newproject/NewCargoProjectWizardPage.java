@@ -142,6 +142,8 @@ public class NewCargoProjectWizardPage extends WizardPage {
 
 	/** Time without changes before cargo checks the project name. */
 	private static final long CARGO_NAME_CHECK_DELAY_MS = 300;
+	/** The file that cargo writes for each package. */
+	private static final String CARGO_MANIFEST_FILE_NAME = "Cargo.toml"; //$NON-NLS-1$
 
 	/**
 	 * The results of the name checks, by {@link #cargoNameCheckKey}: the error to
@@ -305,6 +307,9 @@ public class NewCargoProjectWizardPage extends WizardPage {
 			locationError = Messages.NewCargoProjectWizardPage_cannotCreateDirectory;
 		} else if (directory.exists() && !directory.canWrite()) {
 			locationError = Messages.NewCargoProjectWizardPage_cannotWriteInDirectory;
+		} else if (new File(getDirectory(), CARGO_MANIFEST_FILE_NAME).isFile()) {
+			// cargo init cannot run in a folder that already has a package
+			locationError = Messages.NewCargoProjectWizardPage_cargoPackageExists;
 		} else {
 			File cargoProject = new File(directory, IProjectDescription.DESCRIPTION_FILE_NAME);
 			if (cargoProject.exists()) {
@@ -430,6 +435,8 @@ public class NewCargoProjectWizardPage extends WizardPage {
 			projectNameText.setEnabled(!linkButton.getSelection());
 			projectNameLabel.setEnabled(!linkButton.getSelection());
 			updateProjectName();
+			// The link changes the folder that cargo init uses
+			setPageComplete(isPageComplete());
 		}));
 
 		projectNameLabel = new Label(container, SWT.NONE);
@@ -470,9 +477,16 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		directory = new File(directoryPath);
 		if (!locationText.getText().equals(directoryPath)) {
 			locationText.setText(directoryPath);
+			selectLastPathPart(directoryPath);
 		} else if (isDirectoryAndProjectLinked) {
 			updateProjectName();
 		}
+	}
+
+	/** Selects the last part of the path, so that typing replaces it. */
+	private void selectLastPathPart(String path) {
+		int start = path.lastIndexOf(File.separatorChar) + 1;
+		locationText.setSelection(start, path.length());
 	}
 
 	private Button binCheckBox;
