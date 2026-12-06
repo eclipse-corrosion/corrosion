@@ -12,34 +12,44 @@ package org.eclipse.corrosion.tests;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+import org.eclipse.cdt.debug.core.ICDTLaunchConfigurationConstants;
+import org.eclipse.core.resources.IFile;
+import org.eclipse.core.variables.IStringVariableManager;
+import org.eclipse.core.variables.IValueVariable;
+import org.eclipse.core.variables.VariablesPlugin;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.expressions.EvaluationContext;
 import org.eclipse.core.runtime.Adapters;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.corrosion.debug.RustDebugDelegate;
+import org.eclipse.corrosion.launch.CargoBinaries;
 import org.eclipse.corrosion.launch.RustLaunchDelegateTools;
 import org.eclipse.corrosion.launch.SingleTestLaunchShortcut;
 import org.eclipse.corrosion.launch.TestAtCursor;
 import org.eclipse.corrosion.run.CargoRunDelegate;
 import org.eclipse.corrosion.test.CargoTestDelegate;
+import org.eclipse.debug.core.DebugException;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.Launch;
+import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.internal.ui.DebugUIPlugin;
 import org.eclipse.debug.internal.ui.launchConfigurations.LaunchShortcutExtension;
 import org.eclipse.debug.ui.IDebugUIConstants;
@@ -57,6 +67,9 @@ import org.junit.jupiter.api.Test;
  */
 @SuppressWarnings("restriction")
 class TestLaunchShortcuts extends AbstractCorrosionTest {
+
+	/** A package with the binaries "two_binaries" (src/main.rs) and "other" */
+	private static final String TWO_BINARIES_PROJECT_NAME = "two_binaries"; //$NON-NLS-1$
 
 	private final List<ILaunchConfiguration> configurations = new ArrayList<>();
 	private final List<ILaunch> launches = new ArrayList<>();
@@ -93,10 +106,9 @@ class TestLaunchShortcuts extends AbstractCorrosionTest {
 	void testEachShortcutGivesItsOwnType() throws IOException, CoreException {
 		IProject project = getProject(BASIC_PROJECT_NAME);
 		ILaunchConfiguration run = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(), false);
-		ILaunchConfiguration test = save(CargoTestDelegate.CARGO_TEST_LAUNCH_CONFIG_TYPE_ID, project.getName(),
+		ILaunchConfiguration test = save(CargoTestDelegate.CARGO_TEST_LAUNCH_CONFIG_TYPE_ID, project.getName(), false);
+		ILaunchConfiguration debug = save(RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE, project.getName(),
 				false);
-		ILaunchConfiguration debug = save(RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE,
-				project.getName(), false);
 		StructuredSelection selection = new StructuredSelection(project);
 
 		assertArrayEquals(new ILaunchConfiguration[] { run },
@@ -141,6 +153,177 @@ class TestLaunchShortcuts extends AbstractCorrosionTest {
 		assertEquals(1, saved.length);
 		assertFalse(saved[0].isWorkingCopy());
 		waitForLaunchEnd(saved[0]);
+	}
+
+	@Test
+	void testBinaryOfFile() throws IOException, CoreException {
+		IProject twoBinaries = getProject(TWO_BINARIES_PROJECT_NAME);
+		assertEquals("two_binaries", CargoBinaries.binaryOf(twoBinaries.getFile("src/main.rs"))); //$NON-NLS-1$ //$NON-NLS-2$
+		assertEquals("other", CargoBinaries.binaryOf(twoBinaries.getFile("src/bin/other.rs"))); //$NON-NLS-1$ //$NON-NLS-2$
+		assertNull(CargoBinaries.binaryOf(twoBinaries.getFile("Cargo.toml"))); //$NON-NLS-1$
+		assertNull(CargoBinaries.binaryOf(twoBinaries));
+		// One binary: "cargo run" needs no --bin
+		assertNull(CargoBinaries.binaryOf(getProject(BASIC_PROJECT_NAME).getFile("src/main.rs"))); //$NON-NLS-1$
+	}
+
+	@Test
+	void testRunShortcutRunsTheBinaryOfTheFile() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		IResource other = project.getFile("src/bin/other.rs"); //$NON-NLS-1$
+
+		new CargoRunDelegate().launch(new StructuredSelection(other), ILaunchManager.RUN_MODE);
+
+		ILaunchConfiguration[] saved = RustLaunchDelegateTools.findLaunchConfigurations(project,
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE);
+		configurations.addAll(Arrays.asList(saved));
+		assertEquals(1, saved.length);
+		ILaunchConfiguration config = saved[0];
+		IProcess process;
+		try {
+			assertEquals("other", config.getAttribute(RustLaunchDelegateTools.BINARY_ATTRIBUTE, "")); //$NON-NLS-1$ //$NON-NLS-2$
+			assertEquals("--bin other", config.getAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "")); //$NON-NLS-1$ //$NON-NLS-2$
+			assertEquals(project.getName() + " other", config.getName()); //$NON-NLS-1$
+		} finally {
+			// Lets "cargo" end before the project is deleted
+			process = endedProcess(config);
+		}
+		// Without --bin, Cargo ends with an error
+		assertTrue(process.getAttribute(IProcess.ATTR_CMDLINE).contains(" run --bin other "), //$NON-NLS-1$
+				process.getAttribute(IProcess.ATTR_CMDLINE));
+		assertEquals(0, process.getExitValue());
+
+		// The same file gives the same configuration again
+		assertEquals(config, RustLaunchDelegateTools.getLaunchConfiguration(other,
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "other")); //$NON-NLS-1$
+		// The main file is another binary, with another configuration
+		IResource mainFile = project.getFile("src/main.rs"); //$NON-NLS-1$
+		ILaunchConfiguration main = RustLaunchDelegateTools.getLaunchConfiguration(mainFile,
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "two_binaries"); //$NON-NLS-1$
+		assertTrue(main.isWorkingCopy(), "a new configuration for the main binary is expected"); //$NON-NLS-1$
+		// The Run button launches what the shortcut gives: only the configuration of
+		// the binary
+		assertArrayEquals(new ILaunchConfiguration[] { config },
+				new CargoRunDelegate().getLaunchConfigurations(new StructuredSelection(other)));
+		assertEquals(0, new CargoRunDelegate().getLaunchConfigurations(new StructuredSelection(mainFile)).length);
+		// A file that is not the main file of a binary gives all configurations
+		assertArrayEquals(new ILaunchConfiguration[] { config },
+				new CargoRunDelegate().getLaunchConfigurations(new StructuredSelection(project)));
+		// Without a binary, as before: any configuration of the project
+		assertEquals(config,
+				RustLaunchDelegateTools.getLaunchConfiguration(project, CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE));
+	}
+
+	@Test
+	void testBinOptionDecidesTheBinaryOfCargoRun() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		ILaunchConfigurationWorkingCopy wc = DebugPlugin.getDefault().getLaunchManager()
+				.getLaunchConfigurationType(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE)
+				.newInstance(null, getClass().getSimpleName());
+		RustLaunchDelegateTools.setProject(wc, project.getName());
+		// Made for "other", then the user changed the option
+		wc.setAttribute(RustLaunchDelegateTools.BINARY_ATTRIBUTE, "other"); //$NON-NLS-1$
+		wc.setAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "--bin=two_binaries"); //$NON-NLS-1$
+		ILaunchConfiguration edited = wc.doSave();
+		configurations.add(edited);
+
+		assertEquals(edited, RustLaunchDelegateTools.getLaunchConfiguration(project.getFile("src/main.rs"), //$NON-NLS-1$
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "two_binaries")); //$NON-NLS-1$
+		assertTrue(RustLaunchDelegateTools.getLaunchConfiguration(project.getFile("src/bin/other.rs"), //$NON-NLS-1$
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "other").isWorkingCopy()); //$NON-NLS-1$
+	}
+
+	@Test
+	void testAddedMainFileIsANewBinary() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		IFile main = project.getFile("src/main.rs"); //$NON-NLS-1$
+		IFile other = project.getFile("src/bin/other.rs"); //$NON-NLS-1$
+		assertEquals("other", CargoBinaries.binaryOf(other)); //$NON-NLS-1$
+		byte[] content = main.readAllBytes();
+		main.delete(true, null);
+		assertNull(CargoBinaries.binaryOf(other), "one binary needs no --bin"); //$NON-NLS-1$
+		// Cargo.toml does not change, but there are two binaries again
+		main.create(content, true, false, null);
+		assertEquals("other", CargoBinaries.binaryOf(other)); //$NON-NLS-1$
+	}
+
+	@Test
+	void testKnownBinaryDoesNotWaitForCargo() throws IOException, CoreException {
+		IFile other = getProject(TWO_BINARIES_PROJECT_NAME).getFile("src/bin/other.rs"); //$NON-NLS-1$
+		// The first call can give null, and a background job asks Cargo
+		waitUntil(Display.getDefault(), Duration.ofSeconds(60), () -> CargoBinaries.knownBinaryOf(other).isPresent());
+		assertEquals(Optional.of("other"), CargoBinaries.knownBinaryOf(other)); //$NON-NLS-1$
+		// A package with one binary needs no Cargo, so the answer comes at once
+		assertEquals(Optional.of(""), //$NON-NLS-1$
+				CargoBinaries.knownBinaryOf(getProject(BASIC_PROJECT_NAME).getFile("src/main.rs"))); //$NON-NLS-1$
+	}
+
+	@Test
+	void testBinOptionWithVariable() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		IStringVariableManager variables = VariablesPlugin.getDefault().getStringVariableManager();
+		IValueVariable variable = variables.newValueVariable("corrosion_test_binary", null, true, "other"); //$NON-NLS-1$ //$NON-NLS-2$
+		variables.addVariables(new IValueVariable[] { variable });
+		try {
+			ILaunchConfigurationWorkingCopy wc = DebugPlugin.getDefault().getLaunchManager()
+					.getLaunchConfigurationType(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE)
+					.newInstance(null, getClass().getSimpleName());
+			RustLaunchDelegateTools.setProject(wc, project.getName());
+			wc.setAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "--bin ${corrosion_test_binary}"); //$NON-NLS-1$
+			ILaunchConfiguration withVariable = wc.doSave();
+			configurations.add(withVariable);
+
+			assertEquals(withVariable, RustLaunchDelegateTools.getLaunchConfiguration(
+					project.getFile("src/bin/other.rs"), CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "other")); //$NON-NLS-1$ //$NON-NLS-2$
+		} finally {
+			variables.removeVariables(new IValueVariable[] { variable });
+		}
+	}
+
+	@Test
+	void testConfigurationWithBinOptionIsUsedForTheBinary() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		ILaunchConfigurationWorkingCopy wc = DebugPlugin.getDefault().getLaunchManager()
+				.getLaunchConfigurationType(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE)
+				.newInstance(null, getClass().getSimpleName());
+		RustLaunchDelegateTools.setProject(wc, project.getName());
+		// Made before configurations had a binary
+		wc.setAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "--release --bin other"); //$NON-NLS-1$
+		ILaunchConfiguration old = wc.doSave();
+		configurations.add(old);
+
+		assertEquals(old, RustLaunchDelegateTools.getLaunchConfiguration(project.getFile("src/bin/other.rs"), //$NON-NLS-1$
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "other")); //$NON-NLS-1$
+		assertTrue(RustLaunchDelegateTools.getLaunchConfiguration(project.getFile("src/main.rs"), //$NON-NLS-1$
+				CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, "two_binaries").isWorkingCopy()); //$NON-NLS-1$
+	}
+
+	@Test
+	void testDebugConfigurationOfBinary() throws IOException, CoreException {
+		IProject project = getProject(TWO_BINARIES_PROJECT_NAME);
+		ILaunchConfiguration config = RustDebugDelegate.getLaunchConfiguration(project.getFile("src/bin/other.rs")); //$NON-NLS-1$
+		assertTrue(config.isWorkingCopy());
+		assertEquals("other", config.getAttribute(RustLaunchDelegateTools.BINARY_ATTRIBUTE, "")); //$NON-NLS-1$ //$NON-NLS-2$
+		String program = config.getAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, ""); //$NON-NLS-1$
+		assertTrue(program.equals(project.getName() + "/target/debug/other") //$NON-NLS-1$
+				|| program.equals(project.getName() + "/target/debug/other.exe"), program); //$NON-NLS-1$
+	}
+
+	/** Waits for the end of the process of a launch of the configuration */
+	private static IProcess endedProcess(ILaunchConfiguration config) throws DebugException {
+		ILaunchManager launchManager = DebugPlugin.getDefault().getLaunchManager();
+		IProcess[] ended = new IProcess[1];
+		waitUntil(Display.getDefault(), Duration.ofSeconds(120), () -> {
+			for (ILaunch launch : launchManager.getLaunches()) {
+				if (config.equals(launch.getLaunchConfiguration()) && launch.getProcesses().length > 0
+						&& launch.getProcesses()[0].isTerminated()) {
+					ended[0] = launch.getProcesses()[0];
+					return true;
+				}
+			}
+			return false;
+		});
+		assertNotNull(ended[0], "the launch has not ended"); //$NON-NLS-1$
+		return ended[0];
 	}
 
 	/** Lets "cargo" end before the project is deleted */
@@ -197,8 +380,7 @@ class TestLaunchShortcuts extends AbstractCorrosionTest {
 		IProject project = getProject(BASIC_PROJECT_NAME);
 		ILaunchConfiguration debugConfig = save(RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE,
 				project.getName(), false);
-		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(),
-				false);
+		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(), false);
 		addToLaunchHistory(runConfig);
 
 		assertArrayEquals(new ILaunchConfiguration[] { debugConfig },
@@ -209,8 +391,7 @@ class TestLaunchShortcuts extends AbstractCorrosionTest {
 	void testDebugShortcutDebugsTestIfTestRanLast() throws IOException, CoreException {
 		IProject project = getProject(BASIC_PROJECT_NAME);
 		save(RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE, project.getName(), false);
-		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(),
-				false);
+		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(), false);
 		ILaunchConfiguration testConfig = save(CargoTestDelegate.CARGO_TEST_LAUNCH_CONFIG_TYPE_ID, project.getName(),
 				false);
 		addToLaunchHistory(runConfig);
@@ -259,8 +440,7 @@ class TestLaunchShortcuts extends AbstractCorrosionTest {
 		assertEquals(project, Adapters.adapt(testElement(testConfig), IResource.class));
 
 		// The adapter is only for Cargo tests
-		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(),
-				false);
+		ILaunchConfiguration runConfig = save(CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE, project.getName(), false);
 		assertNull(Adapters.adapt(testElement(runConfig), IResource.class));
 	}
 
