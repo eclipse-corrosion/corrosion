@@ -16,6 +16,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.cdt.debug.core.ICDTLaunchConfigurationConstants;
 import org.eclipse.core.resources.IProject;
@@ -53,6 +54,12 @@ public class RustLaunchDelegateTools {
 	public static final String PROJECT_ATTRIBUTE = ICDTLaunchConfigurationConstants.ATTR_PROJECT_NAME;
 	public static final String OPTIONS_ATTRIBUTE = "OPTIONS"; //$NON-NLS-1$
 	public static final String ARGUMENTS_ATTRIBUTE = "ARGUMENTS"; //$NON-NLS-1$
+	/**
+	 * Name of the Cargo binary that the configuration runs, for example "scrambled"
+	 * for <code>src/bin/scrambled.rs</code>. Empty for the configuration of the
+	 * project.
+	 */
+	public static final String BINARY_ATTRIBUTE = "BINARY"; //$NON-NLS-1$
 
 	private RustLaunchDelegateTools() {
 		throw new IllegalStateException("Utility class"); //$NON-NLS-1$
@@ -209,18 +216,54 @@ public class RustLaunchDelegateTools {
 	 *         working copy or null if unable to make a new one
 	 */
 	public static ILaunchConfiguration getLaunchConfiguration(IResource resource, String launchConfigurationType) {
+		return getLaunchConfiguration(resource, launchConfigurationType, null);
+	}
+
+	/**
+	 * Finds or creates a new launch configuration for one binary of the project of
+	 * the given resource
+	 *
+	 * @param resource
+	 * @param launchConfigurationType
+	 * @param binary                  the binary, see {@link #BINARY_ATTRIBUTE}, or
+	 *                                <code>null</code> for the configuration of the
+	 *                                project
+	 * @return The matching launch configuration or a new launch configuration
+	 *         working copy or null if unable to make a new one. A new working copy
+	 *         has the binary.
+	 */
+	public static ILaunchConfiguration getLaunchConfiguration(IResource resource, String launchConfigurationType,
+			String binary) {
 		ILaunchManager launchManager = DebugPlugin.getDefault().getLaunchManager();
 		ILaunchConfigurationType configType = launchManager.getLaunchConfigurationType(launchConfigurationType);
+		String wantedBinary = binary == null ? "" : binary; //$NON-NLS-1$
 		try {
+			ILaunchConfiguration anyOfProject = null;
 			for (ILaunchConfiguration launchConfiguration : findLaunchConfigurations(resource,
 					launchConfigurationType)) {
 				// A configuration for a single test is not the configuration of the project
-				if (launchConfiguration.getAttribute(CargoTestDelegate.TEST_NAME_ATTRIBUTE, "").isEmpty()) { //$NON-NLS-1$
+				if (!launchConfiguration.getAttribute(CargoTestDelegate.TEST_NAME_ATTRIBUTE, "").isEmpty()) { //$NON-NLS-1$
+					continue;
+				}
+				if (binaryOf(launchConfiguration).equals(wantedBinary)) {
 					return launchConfiguration;
 				}
+				if (anyOfProject == null) {
+					anyOfProject = launchConfiguration;
+				}
 			}
-			String configName = launchManager.generateLaunchConfigurationName(resource.getProject().getName());
-			return configType.newInstance(null, configName);
+			// Without a binary, as before: for example "--bin" for the only binary
+			if (binary == null && anyOfProject != null) {
+				return anyOfProject;
+			}
+			String projectName = resource.getProject().getName();
+			String configName = launchManager
+					.generateLaunchConfigurationName(binary == null ? projectName : projectName + " " + binary); //$NON-NLS-1$
+			ILaunchConfigurationWorkingCopy wc = configType.newInstance(null, configName);
+			if (binary != null) {
+				wc.setAttribute(BINARY_ATTRIBUTE, binary);
+			}
+			return wc;
 		} catch (CoreException e) {
 			CorrosionPlugin.logError(e);
 		}
@@ -237,8 +280,7 @@ public class RustLaunchDelegateTools {
 	 * @return The matching launch configurations, or an empty array if there is no
 	 *         resource or no matching configuration
 	 */
-	public static ILaunchConfiguration[] findLaunchConfigurations(IResource resource,
-			String launchConfigurationType) {
+	public static ILaunchConfiguration[] findLaunchConfigurations(IResource resource, String launchConfigurationType) {
 		if (resource == null || resource.getProject() == null) {
 			return new ILaunchConfiguration[0];
 		}
@@ -258,6 +300,72 @@ public class RustLaunchDelegateTools {
 			CorrosionPlugin.logError(e);
 		}
 		return result.toArray(new ILaunchConfiguration[result.size()]);
+	}
+
+	/**
+	 * Finds the launch configurations of the given type for the resource, as
+	 * {@link #findLaunchConfigurations(IResource, String)}. For the main file of a
+	 * binary of a package with several binaries, only the configurations of that
+	 * binary: the Run button launches the configuration that it gets.
+	 * <p>
+	 * It does not wait for Cargo: until Cargo has examined the package, it gives no
+	 * configurations. Then the platform uses the launch shortcut, which waits for
+	 * Cargo.
+	 * </p>
+	 */
+	public static ILaunchConfiguration[] findBinaryLaunchConfigurations(IResource resource,
+			String launchConfigurationType) {
+		Optional<String> known = CargoBinaries.knownBinaryOf(resource);
+		if (known.isEmpty()) {
+			return new ILaunchConfiguration[0];
+		}
+		ILaunchConfiguration[] all = findLaunchConfigurations(resource, launchConfigurationType);
+		String binary = known.get();
+		if (binary.isEmpty()) {
+			return all;
+		}
+		List<ILaunchConfiguration> result = new ArrayList<>();
+		for (ILaunchConfiguration configuration : all) {
+			try {
+				if (binaryOf(configuration).equals(binary)) {
+					result.add(configuration);
+				}
+			} catch (CoreException e) {
+				CorrosionPlugin.logError(e);
+			}
+		}
+		return result.toArray(new ILaunchConfiguration[result.size()]);
+	}
+
+	/**
+	 * @return the binary that the configuration runs, or an empty string. Cargo Run
+	 *         uses the <code>--bin</code> option, which the user can change. Other
+	 *         configurations have {@link #BINARY_ATTRIBUTE}.
+	 */
+	private static String binaryOf(ILaunchConfiguration configuration) throws CoreException {
+		if (!CargoRunDelegate.CARGO_RUN_LAUNCH_CONFIG_TYPE.equals(configuration.getType().getIdentifier())) {
+			return configuration.getAttribute(BINARY_ATTRIBUTE, ""); //$NON-NLS-1$
+		}
+		String options = configuration.getAttribute(OPTIONS_ATTRIBUTE, ""); //$NON-NLS-1$
+		try {
+			// As Cargo Run does before it starts Cargo
+			options = performVariableSubstitution(options);
+		} catch (CoreException e) {
+			// An unknown variable: Cargo Run cannot start, the option text counts
+		}
+		return binaryOfOptions(options.trim().split("\\s+")); //$NON-NLS-1$
+	}
+
+	private static String binaryOfOptions(String[] options) {
+		for (int i = 0; i < options.length; i++) {
+			if (options[i].startsWith("--bin=")) { //$NON-NLS-1$
+				return options[i].substring("--bin=".length()); //$NON-NLS-1$
+			}
+			if (options[i].equals("--bin") && i + 1 < options.length) { //$NON-NLS-1$
+				return options[i + 1];
+			}
+		}
+		return ""; //$NON-NLS-1$
 	}
 
 	public static String performVariableSubstitution(String string) throws CoreException {

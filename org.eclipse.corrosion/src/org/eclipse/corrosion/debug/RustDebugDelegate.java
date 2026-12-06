@@ -40,6 +40,7 @@ import org.eclipse.core.variables.VariablesPlugin;
 import org.eclipse.corrosion.CorrosionPlugin;
 import org.eclipse.corrosion.RustManager;
 import org.eclipse.corrosion.cargo.core.CargoTools;
+import org.eclipse.corrosion.launch.CargoBinaries;
 import org.eclipse.corrosion.launch.RustLaunchDelegateTools;
 import org.eclipse.corrosion.test.CargoTestDelegate;
 import org.eclipse.debug.core.DebugPlugin;
@@ -129,9 +130,8 @@ public class RustDebugDelegate extends GdbLaunchDelegate implements ILaunchShort
 	}
 
 	/**
-	 * Debugs the same thing that was run last, as in Java: if the last Cargo
-	 * launch of the project was a test, debug the test. Otherwise debug the
-	 * program.
+	 * Debugs the same thing that was run last, as in Java: if the last Cargo launch
+	 * of the project was a test, debug the test. Otherwise debug the program.
 	 */
 	private static ILaunchConfiguration[] getDebugConfigurations(IResource resource) {
 		ILaunchConfiguration last = RustLaunchDelegateTools.lastRunOrTestConfiguration(resource);
@@ -143,7 +143,7 @@ public class RustDebugDelegate extends GdbLaunchDelegate implements ILaunchShort
 		} catch (CoreException e) {
 			CorrosionPlugin.logError(e);
 		}
-		return RustLaunchDelegateTools.findLaunchConfigurations(resource,
+		return RustLaunchDelegateTools.findBinaryLaunchConfigurations(resource,
 				RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE);
 	}
 
@@ -235,13 +235,17 @@ public class RustDebugDelegate extends GdbLaunchDelegate implements ILaunchShort
 		String stopInMainSymbol = configuration
 				.getAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN_SYMBOL, ""); //$NON-NLS-1$
 		if (stopInMainSymbol.equals("main")) { //$NON-NLS-1$
-			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN_SYMBOL, projectName + "::main"); //$NON-NLS-1$
+			// Each binary is a crate of its own, with the name of the binary
+			String binary = configuration.getAttribute(RustLaunchDelegateTools.BINARY_ATTRIBUTE, ""); //$NON-NLS-1$
+			String crate = binary.isEmpty() ? projectName : binary.replace('-', '_');
+			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN_SYMBOL, crate + "::main"); //$NON-NLS-1$
 		}
 
 		ILaunch launch = super.getLaunch(wc.doSave(), mode);
 		if (!(launch instanceof RustGDBLaunchWrapper)) {
 			RustGDBLaunchWrapper wrapper = new RustGDBLaunchWrapper(launch);
-			// The wrapper has its own DSF session. Make the source locator for this session.
+			// The wrapper has its own DSF session. Make the source locator for this
+			// session.
 			wrapper.setSourceLocator(getSourceLocator(wrapper.getLaunchConfiguration(), wrapper.getSession()));
 			launch = wrapper;
 		}
@@ -255,13 +259,22 @@ public class RustDebugDelegate extends GdbLaunchDelegate implements ILaunchShort
 		return LaunchUtils.verifyProgramPath(config, null);
 	}
 
-	private static ILaunchConfiguration getLaunchConfiguration(IResource resource) {
+	/**
+	 * Finds or makes the debug configuration for the resource. In a package with
+	 * several binaries, the main file of a binary gives the configuration of that
+	 * binary.
+	 *
+	 * @return the configuration, or a new working copy
+	 */
+	public static ILaunchConfiguration getLaunchConfiguration(IResource resource) {
+		String binary = CargoBinaries.binaryOfWithProgress(resource);
 		ILaunchConfiguration launchConfiguration = RustLaunchDelegateTools.getLaunchConfiguration(resource,
-				RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE);
+				RustLaunchDelegateTools.CORROSION_DEBUG_LAUNCH_CONFIG_TYPE, binary);
 		if (launchConfiguration instanceof ILaunchConfigurationWorkingCopy wc) {
 			final IProject project = resource.getProject();
 			RustLaunchDelegateTools.setProject(wc, project.getName());
-			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, getDefaultExecutablePath(project)); // $NON-NLS-1$
+			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME,
+					binary == null ? getDefaultExecutablePath(project) : CargoBinaries.executablePath(project, binary));
 			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN, false);
 			wc.setAttribute(IGDBLaunchConfigurationConstants.ATTR_DEBUG_NAME, RustManager.getDefaultDebugger());
 			wc.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of());
