@@ -9,6 +9,12 @@
    <bundle id="com.google.gson" version="0.0.0">
       <category name="org.eclipse.corrosion.dependecies.category"/>
    </bundle>
+   <bundle id="com.google.guava" version="0.0.0">
+      <category name="org.eclipse.corrosion.dependecies.category"/>
+   </bundle>
+   <bundle id="com.google.guava.failureaccess" version="0.0.0">
+      <category name="org.eclipse.corrosion.dependecies.category"/>
+   </bundle>
    <bundle id="org.eclipse.lsp4e" version="0.0.0">
       <category name="org.eclipse.corrosion.dependecies.category"/>
    </bundle>
