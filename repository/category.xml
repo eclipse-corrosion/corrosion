@@ -39,9 +39,6 @@
    <bundle id="org.eclipse.unittest.ui" version="0.0.0">
       <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
-   <bundle id="org.eclipse.corrosion.source" version="0.0.0">
-      <category name="org.eclipse.corrosion.dev.category"/>
-   </bundle>
    <category-def name="org.eclipse.corrosion.category" label="Corrosion: Rust edition in Eclipse IDE">
       <description>
          Corrosion enables Rust application development in the Eclipse IDE.
@@ -50,11 +47,6 @@
    <category-def name="org.eclipse.corrosion.dependencies.category" label="Dependencies">
       <description>
          Runtime dependencies for Corrosion; those shouldn't be installed explicitly.
-      </description>
-   </category-def>
-   <category-def name="org.eclipse.corrosion.dev.category" label="Developer Resources">
-      <description>
-         Useful resources for Corrosion contributors and integrators.
       </description>
    </category-def>
 </site>
