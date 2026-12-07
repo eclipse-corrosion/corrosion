@@ -13,11 +13,11 @@
 package org.eclipse.corrosion.wizards.export;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.Adapters;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.IJobChangeListener;
@@ -42,13 +42,13 @@ public class CargoExportWizard extends Wizard implements IExportWizard {
 	public void init(IWorkbench workbench, IStructuredSelection selection) {
 		setWindowTitle(Messages.CargoExportWizard_title);
 
-		Iterator<?> selectionIterator = selection.iterator();
 		IProject project = null;
-
-		while (selectionIterator.hasNext() && project == null) {
-			IResource resource = (IResource) selectionIterator.next();
-			if (resource.getProject().getFile("Cargo.toml").exists()) { //$NON-NLS-1$
-				project = resource.getProject();
+		for (Object element : selection) {
+			IResource resource = Adapters.adapt(element, IResource.class);
+			IProject candidate = resource != null ? resource.getProject() : null;
+			if (candidate != null && candidate.getFile("Cargo.toml").exists()) { //$NON-NLS-1$
+				project = candidate;
+				break;
 			}
 		}
 		wizardPage = new CargoExportWizardPage(project);
