@@ -23,6 +23,7 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.corrosion.wizards.export.CargoExportWizard;
 import org.eclipse.corrosion.wizards.export.CargoExportWizardPage;
+import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Button;
@@ -41,13 +42,16 @@ class TestExportCargoProjectWizard extends AbstractCorrosionTest {
 	private Label locationLabel;
 
 	private void createWizard(String selectedProjectName) throws IOException, CoreException {
-		wizard = new CargoExportWizard();
 		if (!selectedProjectName.isEmpty()) {
-			IProject project = getProject(selectedProjectName);
-			wizard.init(PlatformUI.getWorkbench(), new StructuredSelection(project));
+			createWizard(new StructuredSelection(getProject(selectedProjectName)));
 		} else {
-			wizard.init(PlatformUI.getWorkbench(), StructuredSelection.EMPTY);
+			createWizard(StructuredSelection.EMPTY);
 		}
+	}
+
+	private void createWizard(IStructuredSelection selection) {
+		wizard = new CargoExportWizard();
+		wizard.init(PlatformUI.getWorkbench(), selection);
 		dialog = new WizardDialog(getShell(), wizard);
 		dialog.create();
 		dialog.setBlockOnOpen(false);
@@ -85,6 +89,15 @@ class TestExportCargoProjectWizard extends AbstractCorrosionTest {
 		IProject project = getProject(NOT_CARGO_PROJECT_NAME);
 		projectText.setText(project.getName());
 		confirmPageState(null, false);
+	}
+
+	@Test
+	void testExportPageWithNonResourceSelection() throws IOException, CoreException {
+		IProject project = getProject(BASIC_PROJECT_NAME);
+		// Neither a non-resource nor the workspace root, which has no project, can be exported
+		createWizard(new StructuredSelection(
+				new Object[] { "not a resource", project.getWorkspace().getRoot(), project })); //$NON-NLS-1$
+		confirmPageState(project.getName(), true);
 	}
 
 	private void confirmPageState(String expectedProjectName, Boolean expectedFinishState) {
