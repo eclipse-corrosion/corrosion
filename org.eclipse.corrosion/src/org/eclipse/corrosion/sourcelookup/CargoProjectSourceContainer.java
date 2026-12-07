@@ -90,7 +90,7 @@ public class CargoProjectSourceContainer extends CompositeSourceContainer {
 				return;
 			try {
 				fRootFile = EFS.getStore(fRootURI);
-			} catch (CoreException e) {
+			} catch (CoreException _) {
 				// Ignore
 			}
 			fRoot = ResourcesPlugin.getWorkspace().getRoot();

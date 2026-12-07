@@ -54,7 +54,7 @@ public class CargoTestTab extends AbstractCargoLaunchConfigurationTab {
 
 		testnameText = new Text(commandGroup, SWT.BORDER);
 		testnameText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-		testnameText.addModifyListener(e -> {
+		testnameText.addModifyListener(_ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -79,7 +79,7 @@ public class CargoTestTab extends AbstractCargoLaunchConfigurationTab {
 		super.initializeFrom(configuration);
 		try {
 			testnameText.setText(configuration.getAttribute(CargoTestDelegate.TEST_NAME_ATTRIBUTE, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			testnameText.setText(""); //$NON-NLS-1$
 		}
 	}

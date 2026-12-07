@@ -47,7 +47,6 @@ import org.eclipse.debug.core.sourcelookup.ISourceLookupDirector;
 import org.eclipse.debug.core.sourcelookup.containers.LocalFileStorage;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -107,10 +106,7 @@ public class CargoSourceUtils {
 		NodeList list = root.getChildNodes();
 		int length = list.getLength();
 		for (int i = 0; i < length; ++i) {
-			Node node = list.item(i);
-			short type = node.getNodeType();
-			if (type == Node.ELEMENT_NODE) {
-				Element entry = (Element) node;
+			if (list.item(i) instanceof Element entry) {
 				if (entry.getNodeName().equalsIgnoreCase(NAME_SOURCE_LOCATION)) {
 					String className = entry.getAttribute(ATTR_CLASS);
 					String data = entry.getAttribute(ATTR_MEMENTO);
@@ -121,7 +117,7 @@ public class CargoSourceUtils {
 					Class<?> clazz = null;
 					try {
 						clazz = CorrosionPlugin.getDefault().getBundle().loadClass(className);
-					} catch (ClassNotFoundException e) {
+					} catch (ClassNotFoundException _) {
 						CorrosionPlugin.logError(
 								MessageFormat.format("Unable to restore source location - class not found {0}", //$NON-NLS-1$
 										className));
@@ -264,7 +260,7 @@ public class CargoSourceUtils {
 //						return new ITranslationUnit[] { translationUnit };
 //				}
 //			}
-		} catch (IOException e) { // ignore if getCanonicalPath throws
+		} catch (IOException _) { // ignore if getCanonicalPath throws
 		}
 
 		// If we can't create an ETU then fall back on LocalFileStorage.

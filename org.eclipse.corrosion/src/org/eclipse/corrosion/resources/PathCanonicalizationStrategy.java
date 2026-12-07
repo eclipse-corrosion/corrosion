@@ -54,7 +54,7 @@ public abstract class PathCanonicalizationStrategy {
 				protected String getCanonicalPathInternal(File file) {
 					try {
 						return file.getCanonicalPath();
-					} catch (IOException e) {
+					} catch (IOException _) {
 						return file.getAbsolutePath();
 					}
 				}

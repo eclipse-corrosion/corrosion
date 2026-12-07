@@ -23,11 +23,11 @@ public class CLIOption {
 	private String description;
 
 	public CLIOption(List<String> lines) {
-		if (lines == null || lines.isEmpty() || !lines.get(0).matches("\\s*-+.*")) { //$NON-NLS-1$
+		if (lines == null || lines.isEmpty() || !lines.getFirst().matches("\\s*-+.*")) { //$NON-NLS-1$
 			throw new IllegalArgumentException(Messages.CLIOption_lineIsNotHelp);
 		}
 
-		String[] firstLine = lines.get(0).trim().split("  "); //$NON-NLS-1$
+		String[] firstLine = lines.getFirst().trim().split("  "); //$NON-NLS-1$
 		int start = firstLine[0].lastIndexOf(", "); //$NON-NLS-1$
 		start = start == -1 ? 0 : start + 2;
 		String[] flagSection = firstLine[0].substring(start).split("\\s"); //$NON-NLS-1$

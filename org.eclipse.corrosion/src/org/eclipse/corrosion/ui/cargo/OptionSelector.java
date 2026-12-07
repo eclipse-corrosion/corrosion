@@ -80,7 +80,7 @@ public class OptionSelector extends ElementListSelectionDialog {
 		fArgumentText = new Text(container, SWT.BORDER);
 		fArgumentText.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 		fArgumentText.setEnabled(false);
-		fArgumentText.addModifyListener(e -> argumentString = fArgumentText.getText());
+		fArgumentText.addModifyListener(_ -> argumentString = fArgumentText.getText());
 
 		new Label(container, SWT.NONE).setText(Messages.OptionSelector_optionDescription);
 		fDescriptionText = new Text(container, SWT.BORDER | SWT.WRAP | SWT.V_SCROLL);

@@ -28,7 +28,7 @@ public class RLSClientImplementation extends LanguageClientImpl {
 	@JsonNotification("window/progress")
 	public void progress(ProgressParams progress) {
 		String id = progress.getId();
-		progressJobs.computeIfAbsent(id, theId -> {
+		progressJobs.computeIfAbsent(id, _ -> {
 			ProgressIndicatorJob job = new ProgressIndicatorJob(progress.getTitle());
 			job.schedule();
 			return job;

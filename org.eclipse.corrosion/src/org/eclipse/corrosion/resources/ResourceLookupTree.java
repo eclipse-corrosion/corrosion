@@ -208,43 +208,46 @@ class ResourceLookupTree implements IResourceChangeListener, IResourceDeltaVisit
 				return SKIP_CHILDREN;
 
 			switch (delta.getKind()) {
-			case IResourceDelta.ADDED, IResourceDelta.REMOVED: // new projects should not yet be part of the tree
+			case IResourceDelta.ADDED, IResourceDelta.REMOVED -> { // new projects should not yet be part of the tree
 				fFileExtensions.remove(name);
 				remove(res);
 				return SKIP_CHILDREN;
-
-			case IResourceDelta.CHANGED:
+			}
+			case IResourceDelta.CHANGED -> {
 				if ((delta.getFlags() & (TRIGGER_RECALC | IResourceDelta.DESCRIPTION)) != 0) {
 					fFileExtensions.remove(name);
 					remove(res);
 					return SKIP_CHILDREN;
 				}
-				break;
+			}
+			default -> {
+				// keep visiting the project
+			}
 			}
 			fCurrentExtensions = exts;
 			return VISIT_CHILDREN;
 		}
 
 		// file or folder
-		switch (delta.getKind()) {
-		case IResourceDelta.ADDED:
+		return switch (delta.getKind()) {
+		case IResourceDelta.ADDED -> {
 			add(res);
-			return SKIP_CHILDREN;
-
-		case IResourceDelta.CHANGED:
+			yield SKIP_CHILDREN;
+		}
+		case IResourceDelta.CHANGED -> {
 			if ((delta.getFlags() & TRIGGER_RECALC) != 0) {
 				remove(res);
 				add(res);
-				return SKIP_CHILDREN;
+				yield SKIP_CHILDREN;
 			}
-			return VISIT_CHILDREN;
-
-		case IResourceDelta.REMOVED:
-
-			remove(res);
-			return SKIP_CHILDREN;
+			yield VISIT_CHILDREN;
 		}
-		return VISIT_CHILDREN;
+		case IResourceDelta.REMOVED -> {
+			remove(res);
+			yield SKIP_CHILDREN;
+		}
+		default -> VISIT_CHILDREN;
+		};
 	}
 
 	/**

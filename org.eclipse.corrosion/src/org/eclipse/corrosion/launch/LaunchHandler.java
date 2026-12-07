@@ -14,7 +14,6 @@ package org.eclipse.corrosion.launch;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -72,7 +71,7 @@ public class LaunchHandler extends LSPCommandHandler {
 		}
 
 		Optional<RLSRunCommand> runCommand = RLSRunCommand.fromLSPCommand(command);
-		if (!runCommand.isPresent()) {
+		if (runCommand.isEmpty()) {
 			// RLS sent unknown command format, we cannot give advice to user, just log
 			// the error
 			String msg = NLS.bind(Messages.LaunchHandler_unableToLaunchCommand, command);
@@ -85,7 +84,7 @@ public class LaunchHandler extends LSPCommandHandler {
 					.filter(LaunchHandler::isTestArg);
 			cargoRunCommand.ifPresent(c -> createAndStartCargoTest(c, project));
 
-			if (!cargoRunCommand.isPresent()) {
+			if (cargoRunCommand.isEmpty()) {
 				// If command is not present, we have RLS command we don't know how to execute.
 				// We cannot give user advice on what to do, just log the error
 				String msg = NLS.bind(Messages.LaunchHandler_unableToLaunchCommand, command);
@@ -107,11 +106,11 @@ public class LaunchHandler extends LSPCommandHandler {
 	}
 
 	private static boolean isCargoBin(RLSRunCommand command) {
-		return Objects.equals(command.binary, "cargo") || Objects.equals(command.binary, "cargo.exe"); //$NON-NLS-1$ //$NON-NLS-2$
+		return Objects.equals(command.binary(), "cargo") || Objects.equals(command.binary(), "cargo.exe"); //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 	private static boolean isTestArg(RLSRunCommand runCommand) {
-		return runCommand.args.length > 0 && Objects.equals(runCommand.args[0], "test"); //$NON-NLS-1$
+		return runCommand.args().length > 0 && Objects.equals(runCommand.args()[0], "test"); //$NON-NLS-1$
 	}
 
 	/**
@@ -125,8 +124,8 @@ public class LaunchHandler extends LSPCommandHandler {
 	 *                looked up / created
 	 */
 	private static void createAndStartCargoTest(RLSRunCommand command, IProject project) {
-		CargoArgs args = CargoArgs.fromAllArguments(command.args);
-		Map<String, String> envMap = command.env;
+		CargoArgs args = CargoArgs.fromAllArguments(command.args());
+		Map<String, String> envMap = command.env();
 
 		ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
 		ILaunchConfigurationType type = manager
@@ -168,9 +167,9 @@ public class LaunchHandler extends LSPCommandHandler {
 			ILaunchConfigurationType cargoLaunchType, IProject project, CargoArgs args, Map<String, String> envMap) {
 		try {
 			String projectName = project.getName();
-			String optionsString = toSpaceSeparatedString(args.options);
-			String argumentsString = toSpaceSeparatedString(args.arguments);
-			String launchConfigName = createLaunchConfigName(manager, projectName, args.command, optionsString,
+			String optionsString = toSpaceSeparatedString(args.options());
+			String argumentsString = toSpaceSeparatedString(args.arguments());
+			String launchConfigName = createLaunchConfigName(manager, projectName, args.command(), optionsString,
 					argumentsString);
 
 			ILaunchConfigurationWorkingCopy launchWorkingCopy = cargoLaunchType.newInstance(null, launchConfigName);
@@ -216,7 +215,7 @@ public class LaunchHandler extends LSPCommandHandler {
 			if (!optionsStr.isEmpty()) {
 				options = substituteVariablesAndSplit(optionsStr);
 			}
-			if (!cmdArgs.options.equals(Arrays.asList(options))) {
+			if (!cmdArgs.options().equals(List.of(options))) {
 				return false;
 			}
 
@@ -225,12 +224,12 @@ public class LaunchHandler extends LSPCommandHandler {
 			if (!argumentsStr.isEmpty()) {
 				arguments = substituteVariablesAndSplit(argumentsStr);
 			}
-			if (!cmdArgs.arguments.equals(Arrays.asList(arguments))) {
+			if (!cmdArgs.arguments().equals(List.of(arguments))) {
 				return false;
 			}
 
 			final String[] envArgs = DebugPlugin.getDefault().getLaunchManager().getEnvironment(launchConfig);
-			Set<Entry<String, String>> envEntries = Collections.emptySet();
+			Set<Entry<String, String>> envEntries = Set.of();
 			if (envArgs != null) {
 				envEntries = Arrays.stream(envArgs).map(LaunchHandler::splitToEntry).collect(Collectors.toSet());
 			}
@@ -240,7 +239,7 @@ public class LaunchHandler extends LSPCommandHandler {
 
 			// Project, options, test arguments, and environment variables match
 			return true;
-		} catch (Exception e) {
+		} catch (Exception _) {
 			return false;
 		}
 	}

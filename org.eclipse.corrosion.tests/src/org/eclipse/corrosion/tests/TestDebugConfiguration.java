@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.core.resources.IFile;
@@ -52,7 +51,7 @@ import org.junit.jupiter.api.Test;
 public class TestDebugConfiguration extends AbstractCorrosionTest {
 
 	private static List<IStatus> errors = new ArrayList<>();
-	private static ILogListener listener = (status, plugin) -> {
+	private static ILogListener listener = (status, _) -> {
 		if (status.getSeverity() == IStatus.ERROR) {
 			errors.add(status);
 		}
@@ -97,7 +96,7 @@ public class TestDebugConfiguration extends AbstractCorrosionTest {
 		assertTrue(file.exists());
 		RustDebugDelegate delegate = new RustDebugDelegate();
 		delegate.launch(new StructuredSelection(project), "debug");
-		assertEquals(Collections.emptyList(), errors);
+		assertEquals(List.of(), errors);
 		waitUntil(Display.getCurrent(), Duration.ofSeconds(15), () -> {
 			IConsole console = getApplicationConsole("basic");
 			return (console != null && (console.getDocument().get().contains("5 is positive")

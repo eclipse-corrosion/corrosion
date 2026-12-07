@@ -61,7 +61,7 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 		GridLayoutFactory.swtDefaults().numColumns(4).applyTo(container);
 		container.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
-		projectInput = new InputComponent(container, Messages.LaunchUI_project, result -> {
+		projectInput = new InputComponent(container, Messages.LaunchUI_project, _ -> {
 			setDirty(true);
 			setProject(projectInput.getValue());
 			updateLaunchConfigurationDialog();
@@ -72,7 +72,7 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 		createExtraControlsGroup(container);
 
 		workingDirectoryInput = new OptionalDefaultInputComponent(container, Messages.LaunchUI_workingDirectory,
-				result -> {
+				_ -> {
 					setDirty(true);
 					updateLaunchConfigurationDialog();
 				}, this::getDefaultWorkingDirectoryPath);
@@ -90,7 +90,7 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 		commandGroup.setLayout(new GridLayout(4, false));
 		commandGroup.setText(getCommandGroupText());
 
-		optionsInput = new InputComponent(commandGroup, Messages.LaunchUI_options, e -> {
+		optionsInput = new InputComponent(commandGroup, Messages.LaunchUI_options, _ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -100,7 +100,7 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 		Button optionButton = new Button(commandGroup, SWT.NONE);
 		optionButton.setText(Messages.LaunchUI_optionsColon);
 		optionButton.setLayoutData(new GridData(SWT.FILL, SWT.TOP, false, false));
-		optionButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		optionButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			OptionSelector dialog = new OptionSelector(optionButton.getShell(),
 					CargoTools.getOptions(getCargoSubcommand()).stream()
 							.filter(o -> !o.getFlag().equals("--manifest-path")).toList()); //$NON-NLS-1$
@@ -114,7 +114,7 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 		}));
 		optionsInput.createVariableSelection();
 
-		argsInput = new InputComponent(commandGroup, Messages.LaunchUI_arguments, e -> {
+		argsInput = new InputComponent(commandGroup, Messages.LaunchUI_arguments, _ -> {
 			setDirty(true);
 			updateLaunchConfigurationDialog();
 		});
@@ -153,22 +153,22 @@ public abstract class AbstractCargoLaunchConfigurationTab extends AbstractLaunch
 	public void initializeFrom(ILaunchConfiguration configuration) {
 		try {
 			projectInput.setValue(configuration.getAttribute(RustLaunchDelegateTools.PROJECT_ATTRIBUTE, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			projectInput.setValue(""); //$NON-NLS-1$
 		}
 		try {
 			optionsInput.setValue(configuration.getAttribute(RustLaunchDelegateTools.OPTIONS_ATTRIBUTE, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			optionsInput.setValue(""); //$NON-NLS-1$
 		}
 		try {
 			argsInput.setValue(configuration.getAttribute(RustLaunchDelegateTools.ARGUMENTS_ATTRIBUTE, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			argsInput.setValue(""); //$NON-NLS-1$
 		}
 		try {
 			workingDirectoryInput.setValue(configuration.getAttribute(DebugPlugin.ATTR_WORKING_DIRECTORY, "")); //$NON-NLS-1$
-		} catch (CoreException ce) {
+		} catch (CoreException _) {
 			workingDirectoryInput.setValue(""); //$NON-NLS-1$
 		}
 		workingDirectoryInput

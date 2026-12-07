@@ -25,6 +25,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -152,7 +153,7 @@ class TestNewCargoProjectWizard extends AbstractCorrosionTest {
 
 	@Test
 	void testCreateNewProject() {
-		Collection<IProject> initialProjects = Arrays.asList(ResourcesPlugin.getWorkspace().getRoot().getProjects());
+		Collection<IProject> initialProjects = List.of(ResourcesPlugin.getWorkspace().getRoot().getProjects());
 		NewCargoProjectWizard wizard = new NewCargoProjectWizard();
 		WizardDialog dialog = new WizardDialog(getShell(), wizard);
 		wizard.init(PlatformUI.getWorkbench(), StructuredSelection.EMPTY);
@@ -165,7 +166,7 @@ class TestNewCargoProjectWizard extends AbstractCorrosionTest {
 		waitUntil(getShell().getDisplay(), Duration.ofSeconds(15),
 				() -> ResourcesPlugin.getWorkspace().getRoot().getProjects().length > 0);
 		Set<IProject> newProjects = new HashSet<>(
-				Arrays.asList(ResourcesPlugin.getWorkspace().getRoot().getProjects()));
+				List.of(ResourcesPlugin.getWorkspace().getRoot().getProjects()));
 		newProjects.removeAll(initialProjects);
 		assertEquals(1, newProjects.size());
 		assertTrue(newProjects.iterator().next().getFile("Cargo.toml").exists());
@@ -173,7 +174,7 @@ class TestNewCargoProjectWizard extends AbstractCorrosionTest {
 
 	@Test
 	void testCreateNewProjectOutOfWorkspace() throws IOException, CoreException {
-		Collection<IProject> initialProjects = Arrays.asList(ResourcesPlugin.getWorkspace().getRoot().getProjects());
+		Collection<IProject> initialProjects = List.of(ResourcesPlugin.getWorkspace().getRoot().getProjects());
 		NewCargoProjectWizard wizard = new NewCargoProjectWizard();
 		WizardDialog dialog = new WizardDialog(getShell(), wizard);
 		wizard.init(PlatformUI.getWorkbench(), StructuredSelection.EMPTY);
@@ -195,7 +196,7 @@ class TestNewCargoProjectWizard extends AbstractCorrosionTest {
 				() -> ResourcesPlugin.getWorkspace().getRoot().getProjects().length > 0);
 		try {
 			Set<IProject> newProjects = new HashSet<>(
-					Arrays.asList(ResourcesPlugin.getWorkspace().getRoot().getProjects()));
+					List.of(ResourcesPlugin.getWorkspace().getRoot().getProjects()));
 			newProjects.removeAll(initialProjects);
 			assertEquals(1, newProjects.size());
 			IProject project = newProjects.iterator().next();

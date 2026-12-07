@@ -25,18 +25,7 @@ import org.eclipse.lsp4j.Command;
  * Instances can be read from {@link Command} objects using the
  * {@link RLSRunCommand#fromLSPCommand(Command)}.
  */
-class RLSRunCommand {
-
-	public final String binary;
-	public final Map<String, String> env;
-	public final String[] args;
-
-	private RLSRunCommand(String binary, Map<String, String> env, String[] args) {
-		super();
-		this.binary = binary;
-		this.env = env;
-		this.args = args;
-	}
+record RLSRunCommand(String binary, Map<String, String> env, String[] args) {
 
 	/**
 	 * Creates an {@link RLSRunCommand} if the given {@code command} contains all
@@ -56,7 +45,7 @@ class RLSRunCommand {
 			return Optional.empty();
 		}
 
-		Object argumentsObj = arguments.get(0);
+		Object argumentsObj = arguments.getFirst();
 		Map<?, ?> argMap = castOrNull(argumentsObj, Map.class);
 		if (argMap == null) {
 			return Optional.empty();

@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -29,18 +28,18 @@ class CargoArgsTest {
 	void testOnlyCommand() {
 		String command = "fmt";
 		CargoArgs result = CargoArgs.fromAllArguments(command);
-		assertEquals(command, result.command);
-		assertTrue(result.arguments.isEmpty());
-		assertTrue(result.options.isEmpty());
+		assertEquals(command, result.command());
+		assertTrue(result.arguments().isEmpty());
+		assertTrue(result.options().isEmpty());
 	}
 
 	@Test
 	void testOnlyCommandAndSeparator() {
 		String command = "fmt";
 		CargoArgs result = CargoArgs.fromAllArguments(command, SEPARATOR);
-		assertEquals(command, result.command);
-		assertTrue(result.arguments.isEmpty());
-		assertTrue(result.options.isEmpty());
+		assertEquals(command, result.command());
+		assertTrue(result.arguments().isEmpty());
+		assertTrue(result.options().isEmpty());
 	}
 
 	@Test
@@ -49,9 +48,9 @@ class CargoArgsTest {
 		String opt1 = "--all";
 		String opt2 = "--release";
 		CargoArgs result = CargoArgs.fromAllArguments(command, opt1, opt2);
-		assertEquals(command, result.command);
-		assertEquals(Arrays.asList(opt1, opt2), result.options);
-		assertTrue(result.arguments.isEmpty());
+		assertEquals(command, result.command());
+		assertEquals(List.of(opt1, opt2), result.options());
+		assertTrue(result.arguments().isEmpty());
 	}
 
 	@Test
@@ -60,9 +59,9 @@ class CargoArgsTest {
 		String opt1 = "--all";
 		String opt2 = "--release";
 		CargoArgs result = CargoArgs.fromAllArguments(command, opt1, opt2, SEPARATOR);
-		assertEquals(command, result.command);
-		assertEquals(Arrays.asList(opt1, opt2), result.options);
-		assertTrue(result.arguments.isEmpty());
+		assertEquals(command, result.command());
+		assertEquals(List.of(opt1, opt2), result.options());
+		assertTrue(result.arguments().isEmpty());
 	}
 
 	@Test
@@ -78,9 +77,9 @@ class CargoArgsTest {
 
 		CargoArgs result = CargoArgs.fromAllArguments(input);
 
-		assertEquals(command, result.command);
-		assertTrue(result.options.isEmpty());
-		assertEquals(arguments, result.arguments);
+		assertEquals(command, result.command());
+		assertTrue(result.options().isEmpty());
+		assertEquals(arguments, result.arguments());
 	}
 
 	@Test
@@ -98,9 +97,9 @@ class CargoArgsTest {
 
 		CargoArgs result = CargoArgs.fromAllArguments(input);
 
-		assertEquals(command, result.command);
-		assertEquals(options, result.options);
-		assertEquals(arguments, result.arguments);
+		assertEquals(command, result.command());
+		assertEquals(options, result.options());
+		assertEquals(arguments, result.arguments());
 	}
 
 	@Test
@@ -118,8 +117,8 @@ class CargoArgsTest {
 
 		CargoArgs result = CargoArgs.fromAllArguments(input);
 
-		assertEquals(command, result.command);
-		assertEquals(options, result.options);
-		assertEquals(arguments, result.arguments);
+		assertEquals(command, result.command());
+		assertEquals(options, result.options());
+		assertEquals(arguments, result.arguments());
 	}
 }

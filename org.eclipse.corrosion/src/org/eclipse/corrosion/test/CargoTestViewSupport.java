@@ -10,8 +10,8 @@
 package org.eclipse.corrosion.test;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.text.StringMatcher;
@@ -82,7 +82,7 @@ public class CargoTestViewSupport implements ITestViewSupport {
 
 	@Override
 	public Collection<StringMatcher> getTraceExclusionFilterPatterns() {
-		return Collections.emptySet();
+		return Set.of();
 	}
 
 	private static final String EXACT_FLAG = "--exact"; //$NON-NLS-1$
@@ -93,7 +93,7 @@ public class CargoTestViewSupport implements ITestViewSupport {
 		if (testElements.isEmpty()) {
 			return null;
 		}
-		ILaunchConfiguration origin = testElements.get(0).getTestRunSession().getLaunch().getLaunchConfiguration();
+		ILaunchConfiguration origin = testElements.getFirst().getTestRunSession().getLaunch().getLaunchConfiguration();
 		ILaunchConfigurationWorkingCopy res;
 		try {
 			res = origin.copy(origin.getName() + "\uD83D\uDD03"); //$NON-NLS-1$
@@ -105,7 +105,7 @@ public class CargoTestViewSupport implements ITestViewSupport {
 
 			// in case of Zero-elements length both testName and attributes are to be empty
 			if (list.size() == 1) {
-				testName = list.get(0);
+				testName = list.getFirst();
 				attributes.append(EXACT_FLAG);
 				System.out
 						.println("ReRun ONE test: name: [" + testName + "], options: [" + attributes.toString() + "]"); //$NON-NLS-1$//$NON-NLS-2$ //$NON-NLS-3$

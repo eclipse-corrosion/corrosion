@@ -20,7 +20,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.text.MessageFormat;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -102,7 +101,7 @@ public class RLSStreamConnectionProvider implements StreamConnectionProvider {
 		final Map<String, Object> initializationOptions = new HashMap<>();
 		final Map<String, Object> rustInitializationSettings = new HashMap<>();
 		rustInitializationSettings.put("clippy_preference", "on"); //$NON-NLS-1$//$NON-NLS-2$
-		initializationOptions.put("settings", Collections.singletonMap("rust", rustInitializationSettings)); //$NON-NLS-1$ //$NON-NLS-2$
+		initializationOptions.put("settings", Map.of("rust", rustInitializationSettings)); //$NON-NLS-1$ //$NON-NLS-2$
 		initializationOptions.put("cmdRun", true); //$NON-NLS-1$
 		return initializationOptions;
 	}
@@ -114,7 +113,7 @@ public class RLSStreamConnectionProvider implements StreamConnectionProvider {
 			final Gson gson = new Gson();
 			try (JsonReader reader = new JsonReader(new FileReader(settingsFile))) {
 				return gson.fromJson(reader, HashMap.class);
-			} catch (FileNotFoundException e) {
+			} catch (FileNotFoundException _) {
 				CorrosionPlugin.getDefault().getLog().log(Status.info(MessageFormat
 						.format(Messages.RLSStreamConnectionProvider_rlsConfigurationNotFound, settingsFile)));
 			} catch (Throwable e) {

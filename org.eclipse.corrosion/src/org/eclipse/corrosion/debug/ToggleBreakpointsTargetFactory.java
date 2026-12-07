@@ -12,7 +12,6 @@
  *******************************************************************************/
 package org.eclipse.corrosion.debug;
 
-import java.util.Collections;
 import java.util.Set;
 
 import org.eclipse.corrosion.CorrosionPlugin;
@@ -30,7 +29,7 @@ public class ToggleBreakpointsTargetFactory implements IToggleBreakpointsTargetF
 
 	@Override
 	public Set<String> getToggleTargets(IWorkbenchPart part, ISelection selection) {
-		return isRustPart(part) ? Collections.singleton(FACTORY_ID) : Collections.emptySet();
+		return isRustPart(part) ? Set.of(FACTORY_ID) : Set.of();
 	}
 
 	@Override

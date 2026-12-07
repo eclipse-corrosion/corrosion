@@ -46,8 +46,7 @@ public class CargoProjectSourceContainerType extends AbstractSourceContainerType
 	@Override
 	public ISourceContainer createSourceContainer(String memento) throws CoreException {
 		Node node = parseDocument(memento);
-		if (node.getNodeType() == Node.ELEMENT_NODE) {
-			Element element = (Element) node;
+		if (node instanceof Element element) {
 			if ("project".equals(element.getNodeName())) { //$NON-NLS-1$
 				String string = element.getAttribute("name"); //$NON-NLS-1$
 				IProject project = null;

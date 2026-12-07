@@ -72,7 +72,7 @@ public class RustDebugTabGroup extends AbstractLaunchConfigurationTabGroup {
 			String defaultDebugger = RustManager.getDefaultDebugger();
 			try {
 				return config.getAttribute(IGDBLaunchConfigurationConstants.ATTR_DEBUG_NAME, defaultDebugger);
-			} catch (CoreException e) {
+			} catch (CoreException _) {
 				// we were not able to find command
 				return defaultDebugger;
 			}

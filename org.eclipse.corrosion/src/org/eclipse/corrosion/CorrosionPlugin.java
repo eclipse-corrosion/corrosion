@@ -204,9 +204,9 @@ public class CorrosionPlugin extends AbstractUIPlugin {
 					return in.readLine();
 				}
 			}
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
-		} catch (IOException e) {
+		} catch (IOException _) {
 			// Error will be caught with empty response
 		}
 		return ""; //$NON-NLS-1$
@@ -356,7 +356,7 @@ public class CorrosionPlugin extends AbstractUIPlugin {
 						bundle.start(Bundle.START_ACTIVATION_POLICY);
 						bundle.start(Bundle.START_TRANSIENT);
 						return true;
-					} catch (BundleException e) {
+					} catch (BundleException _) {
 						return false;
 					}
 				}

@@ -103,7 +103,7 @@ class TestRustAnalyzerDownload extends AbstractCorrosionTest {
 					.setValue(CorrosionPreferenceInitializer.RLS_PATH_PREFERENCE, originalPreference);
 		}
 		if (!errors.isEmpty()) {
-			IOException first = errors.get(0);
+			IOException first = errors.getFirst();
 			errors.subList(1, errors.size()).forEach(first::addSuppressed);
 			throw first;
 		}
@@ -141,7 +141,7 @@ class TestRustAnalyzerDownload extends AbstractCorrosionTest {
 			connection.setConnectTimeout(10_000);
 			connection.setReadTimeout(10_000);
 			return connection.getResponseCode() < 500;
-		} catch (IOException e) {
+		} catch (IOException _) {
 			return false;
 		}
 	}

@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -79,7 +78,7 @@ public abstract class AbstractCorrosionTest {
 	 */
 	protected IProject provisionProject(String projectName) throws IOException, CoreException {
 		URL url = FileLocator.find(Platform.getBundle("org.eclipse.corrosion.tests"),
-				Path.fromPortableString("projects/" + projectName), Collections.emptyMap());
+				Path.fromPortableString("projects/" + projectName), Map.of());
 		url = FileLocator.toFileURL(url);
 		File folder = new File(url.getFile());
 		if (folder.exists()) {
@@ -124,7 +123,7 @@ public abstract class AbstractCorrosionTest {
 			if (display == null || !display.readAndDispatch()) {
 				try {
 					Thread.sleep(50);
-				} catch (InterruptedException e) {
+				} catch (InterruptedException _) {
 					Thread.currentThread().interrupt();
 					return;
 				}
@@ -169,7 +168,7 @@ public abstract class AbstractCorrosionTest {
 		// Download Rust Analyzer if it'n not installed yet
 		if (getRustAnalyzerExecutable(store) == null) {
 			try {
-				RustManager.downloadAndInstallRustAnalyzer(progress -> {
+				RustManager.downloadAndInstallRustAnalyzer(_ -> {
 				}).thenAccept(file -> {
 					String rustAnalyzerPath = file.getAbsolutePath();
 
@@ -215,7 +214,7 @@ public abstract class AbstractCorrosionTest {
 			if (Display.getCurrent() != display) {
 				try {
 					Thread.sleep(interval.toMillis());
-				} catch (InterruptedException e) {
+				} catch (InterruptedException _) {
 					//
 				}
 			} else {

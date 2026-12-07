@@ -56,14 +56,14 @@ public class DebugPreferencePage extends PreferencePage implements IWorkbenchPre
 		container.setLayout(new GridLayout(4, false));
 		container.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 4, 1));
 
-		gdbInput = new InputComponent(container, Messages.DebugPreferencePage_defaultGDB, e -> isPageValid());
+		gdbInput = new InputComponent(container, Messages.DebugPreferencePage_defaultGDB, _ -> isPageValid());
 		gdbInput.createComponent();
 		gdbInput.createFileSelection();
 		gdbInput.setValue(store.getString(CorrosionPreferenceInitializer.DEFAULT_GDB_PREFERENCE));
 
 		Link gdbLink = new Link(container, SWT.NONE);
 		gdbLink.setText(Messages.DebugPreferencePage_seeGDBPage);
-		gdbLink.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		gdbLink.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			IPreferencePageContainer prefContainer = getContainer();
 			if (prefContainer instanceof IWorkbenchPreferenceContainer workbenchPrefContainer) {
 				workbenchPrefContainer.openPage("org.eclipse.cdt.dsf.gdb.ui.preferences", //$NON-NLS-1$

@@ -13,7 +13,6 @@
 package org.eclipse.corrosion.launch;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -23,17 +22,7 @@ import java.util.List;
  * created via the static factory method
  * {@link CargoArgs#fromAllArguments(String...)}.
  */
-class CargoArgs {
-	public final List<String> options;
-	public final List<String> arguments;
-	public final String command;
-
-	private CargoArgs(List<String> options, List<String> arguments, String command) {
-		super();
-		this.options = options;
-		this.arguments = arguments;
-		this.command = command;
-	}
+record CargoArgs(List<String> options, List<String> arguments, String command) {
 
 	/**
 	 * This static factory method splits the given {@code args} by expecting the
@@ -56,8 +45,8 @@ class CargoArgs {
 	public static CargoArgs fromAllArguments(String... args) {
 
 		String resultCommand = ""; //$NON-NLS-1$
-		List<String> resultOptions = Collections.emptyList();
-		List<String> resultArguments = Collections.emptyList();
+		List<String> resultOptions = List.of();
+		List<String> resultArguments = List.of();
 
 		int startIndex = 0;
 		for (String arg : args) {

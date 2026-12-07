@@ -69,7 +69,7 @@ public class ProgressIndicatorJob extends Job {
 			if (isCompleted) {
 				return Status.OK_STATUS;
 			}
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		}
 		return Status.CANCEL_STATUS;
