@@ -6,6 +6,10 @@
 
 Corrosion no longer builds the "Eclipse IDE for Rust Developers" download. Install Corrosion into an Eclipse IDE from the p2 repository or the Eclipse Marketplace.
 
+#### Require Java 25
+
+Corrosion now requires the host IDE to be running with Java 25.
+
 ## Completed releases
 
 ### 1.2.3
