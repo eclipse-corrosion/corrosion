@@ -13,11 +13,8 @@
 package org.eclipse.corrosion.launch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,9 +35,9 @@ class RLSRunCommandTest {
 	// Test data
 	private static final String VALID_BINARY = "cargo";
 	private static final List<String> VALID_ARGS = List.of("--release");
-	private static final List<String> EMPTY_ARGS = Collections.emptyList();
-	private static final Map<String, String> VALID_ENV = Collections.singletonMap("RUST_BACKTRACE", "short");
-	private static final Map<String, String> EMPTY_ENV = Collections.emptyMap();
+	private static final List<String> EMPTY_ARGS = List.of();
+	private static final Map<String, String> VALID_ENV = Map.of("RUST_BACKTRACE", "short");
+	private static final Map<String, String> EMPTY_ENV = Map.of();
 
 	static Stream<Arguments> parameters() {
 		return Stream.of(Arguments.arguments(createArgument(VALID_BINARY, null, null)),
@@ -54,54 +51,54 @@ class RLSRunCommandTest {
 	@ParameterizedTest
 	@MethodSource("parameters")
 	void testMapEntryArgument(Map<String, Object> argument) {
-		Command command = new Command(TITLE, COMMAND_ID, Arrays.asList(argument));
+		Command command = new Command(TITLE, COMMAND_ID, List.of(argument));
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
-		assertFalse(lspCommand.isPresent());
+		assertTrue(lspCommand.isEmpty());
 	}
 
 	@Test
 	void testNoArgument() {
-		Command command = new Command(TITLE, COMMAND_ID, Arrays.asList());
+		Command command = new Command(TITLE, COMMAND_ID, List.of());
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
-		assertFalse(lspCommand.isPresent());
+		assertTrue(lspCommand.isEmpty());
 	}
 
 	@Test
 	void testArgumentListNull() {
 		Command command = new Command(TITLE, COMMAND_ID, null);
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
-		assertFalse(lspCommand.isPresent());
+		assertTrue(lspCommand.isEmpty());
 	}
 
 	@Test
 	public void testArgumentListWrongEntry() {
-		Command command = new Command(TITLE, COMMAND_ID, Arrays.asList("foo"));
+		Command command = new Command(TITLE, COMMAND_ID, List.of("foo"));
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
-		assertFalse(lspCommand.isPresent());
+		assertTrue(lspCommand.isEmpty());
 	}
 
 	@Test
 	void testEmptyArguments() {
 		Command command = new Command(TITLE, COMMAND_ID,
-				Arrays.asList(createArgument(VALID_BINARY, EMPTY_ARGS, EMPTY_ENV)));
+				List.of(createArgument(VALID_BINARY, EMPTY_ARGS, EMPTY_ENV)));
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
 
 		assertTrue(lspCommand.isPresent());
 		RLSRunCommand runCommand = lspCommand.get();
-		assertEquals(0, runCommand.args.length);
-		assertTrue(runCommand.env.isEmpty());
+		assertEquals(0, runCommand.args().length);
+		assertTrue(runCommand.env().isEmpty());
 	}
 
 	@Test
 	void testValidArguments() {
 		Command command = new Command(TITLE, COMMAND_ID,
-				Arrays.asList(createArgument(VALID_BINARY, VALID_ARGS, VALID_ENV)));
+				List.of(createArgument(VALID_BINARY, VALID_ARGS, VALID_ENV)));
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
 
 		assertTrue(lspCommand.isPresent());
 		RLSRunCommand runCommand = lspCommand.get();
-		assertEquals(VALID_ARGS, Arrays.asList(runCommand.args));
-		assertEquals(VALID_ENV, runCommand.env);
+		assertEquals(VALID_ARGS, List.of(runCommand.args()));
+		assertEquals(VALID_ENV, runCommand.env());
 	}
 
 	@Test
@@ -111,12 +108,12 @@ class RLSRunCommandTest {
 		env.put("RUST_BACKTRACE", "short");
 		env.put(null, "INVALID_KEY");
 
-		Command command = new Command(TITLE, COMMAND_ID, Arrays.asList(createArgument(VALID_BINARY, VALID_ARGS, env)));
+		Command command = new Command(TITLE, COMMAND_ID, List.of(createArgument(VALID_BINARY, VALID_ARGS, env)));
 		Optional<RLSRunCommand> lspCommand = RLSRunCommand.fromLSPCommand(command);
 
 		assertTrue(lspCommand.isPresent());
 		RLSRunCommand runCommand = lspCommand.get();
-		assertEquals(VALID_ENV, runCommand.env);
+		assertEquals(VALID_ENV, runCommand.env());
 	}
 
 	private static Map<String, Object> createArgument(String binary, List<String> arguments,

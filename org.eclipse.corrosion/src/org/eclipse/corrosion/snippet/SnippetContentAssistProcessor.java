@@ -19,8 +19,8 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -62,11 +62,11 @@ public class SnippetContentAssistProcessor implements IContentAssistProcessor {
 		JsonArray snippetArray = null;
 		try {
 			URL url = FileLocator.toFileURL(FileLocator.find(CorrosionPlugin.getDefault().getBundle(),
-					Path.fromPortableString("snippets/rust.json"), Collections.emptyMap())); //$NON-NLS-1$
+					Path.fromPortableString("snippets/rust.json"), Map.of())); //$NON-NLS-1$
 			StringBuilder snippetsBuilder = new StringBuilder();
 			Files.readAllLines(new File(url.getFile()).toPath()).forEach(snippetsBuilder::append);
 			snippetArray = JsonParser.parseString(snippetsBuilder.toString()).getAsJsonArray();
-		} catch (IOException e) {
+		} catch (IOException _) {
 			// Caught with null snippetArray
 		}
 
@@ -115,7 +115,7 @@ public class SnippetContentAssistProcessor implements IContentAssistProcessor {
 				Position start = new Position(line, lineOffset - prefix.length());
 				Position end = new Position(line, lineOffset);
 				return new Range(start, end);
-			} catch (BadLocationException e) {
+			} catch (BadLocationException _) {
 				return null;
 			}
 		});
@@ -147,10 +147,9 @@ public class SnippetContentAssistProcessor implements IContentAssistProcessor {
 	 *         optional, if there is no (non-empty) selection.
 	 */
 	private static Optional<Range> getRangeFromSelection(IDocument document, ITextViewer viewer) {
-		if (!(viewer instanceof ITextViewerExtension9)) {
+		if (!(viewer instanceof ITextViewerExtension9 textViewer)) {
 			return Optional.empty();
 		}
-		ITextViewerExtension9 textViewer = (ITextViewerExtension9) viewer;
 
 		ITextSelection textSelection = textViewer.getLastKnownSelection();
 		if (textSelection == null) {
@@ -168,7 +167,7 @@ public class SnippetContentAssistProcessor implements IContentAssistProcessor {
 			Position endPosition = LSPEclipseUtils.toPosition(endOffset, document);
 
 			return Optional.of(new Range(startPosition, endPosition));
-		} catch (BadLocationException e) {
+		} catch (BadLocationException _) {
 			return Optional.empty();
 		}
 	}

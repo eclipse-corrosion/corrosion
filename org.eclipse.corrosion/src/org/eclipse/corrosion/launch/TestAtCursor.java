@@ -76,10 +76,10 @@ public record TestAtCursor(String name, String options, String arguments) {
 		AtomicReference<Optional<TestAtCursor>> result = new AtomicReference<>(Optional.empty());
 		try {
 			PlatformUI.getWorkbench().getProgressService()
-					.busyCursorWhile(monitor -> result.set(find(document, uri, offset)));
+					.busyCursorWhile(_ -> result.set(find(document, uri, offset)));
 		} catch (InvocationTargetException e) {
 			CorrosionPlugin.logError(e);
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		}
 		return result.get();
@@ -97,11 +97,11 @@ public record TestAtCursor(String name, String options, String arguments) {
 							: CompletableFuture.completedFuture(null))
 					.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 			return reply.flatMap(result -> fromRunnables(result, position));
-		} catch (TimeoutException e) {
+		} catch (TimeoutException _) {
 			// rust-analyzer is busy or does not run: the dialog shows no single test
 		} catch (BadLocationException | ExecutionException | RuntimeException e) {
 			CorrosionPlugin.logError(e);
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		}
 		return Optional.empty();
@@ -137,10 +137,10 @@ public record TestAtCursor(String name, String options, String arguments) {
 		}
 		List<String> cargoArgs = toList(args.get("cargoArgs")); //$NON-NLS-1$
 		List<String> executableArgs = toList(args.get("executableArgs")); //$NON-NLS-1$
-		if (cargoArgs.isEmpty() || !"test".equals(cargoArgs.get(0)) || executableArgs.isEmpty()) { //$NON-NLS-1$
+		if (cargoArgs.isEmpty() || !"test".equals(cargoArgs.getFirst()) || executableArgs.isEmpty()) { //$NON-NLS-1$
 			return Optional.empty();
 		}
-		String name = executableArgs.get(0);
+		String name = executableArgs.getFirst();
 		List<String> optionList = new ArrayList<>(cargoArgs.subList(1, cargoArgs.size()));
 		// Older rust-analyzer versions give the user's extra Cargo arguments here
 		optionList.addAll(toList(args.get("cargoExtraArgs"))); //$NON-NLS-1$

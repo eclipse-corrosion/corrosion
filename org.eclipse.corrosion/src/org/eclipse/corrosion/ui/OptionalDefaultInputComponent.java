@@ -38,7 +38,7 @@ public class OptionalDefaultInputComponent extends InputComponent {
 		defaultButton = new Button(container, SWT.CHECK);
 		defaultButton.setText(Messages.LaunchUI_useDefault);
 		defaultButton.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, true, false, 4, 1));
-		defaultButton.addSelectionListener(widgetSelectedAdapter(e -> updateSelection(defaultButton.getSelection())));
+		defaultButton.addSelectionListener(widgetSelectedAdapter(_ -> updateSelection(defaultButton.getSelection())));
 		super.createComponent();
 		GridData wdLabelData = getLabelGridData();
 		wdLabelData.horizontalIndent = 25;

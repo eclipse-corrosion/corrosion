@@ -61,6 +61,6 @@ final class DebuggedTestPrograms {
 	}
 
 	private static BlockingQueue<Optional<IProcess>> queue(ILaunch testLaunch) {
-		return QUEUES.computeIfAbsent(testLaunch, launch -> new LinkedBlockingQueue<>());
+		return QUEUES.computeIfAbsent(testLaunch, _ -> new LinkedBlockingQueue<>());
 	}
 }

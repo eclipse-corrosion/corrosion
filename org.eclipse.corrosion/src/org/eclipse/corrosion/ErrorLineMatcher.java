@@ -152,7 +152,7 @@ public class ErrorLineMatcher implements IPatternMatchListenerDelegate {
 				IRegion region = null;
 				try {
 					region = document.getLineInformation(lineNumber - 1);
-				} catch (BadLocationException exception) {
+				} catch (BadLocationException _) {
 					// ignore
 				}
 

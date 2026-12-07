@@ -320,7 +320,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 						projectNameError = Messages.NewCargoProjectWizardPage_projectNameDoesntMatchDotProject
 								+ desc.getName();
 					}
-				} catch (CoreException e) {
+				} catch (CoreException _) {
 					projectNameError = Messages.NewCargoProjectWizardPage_InvalidDotProjectInDirectory;
 				}
 			} else {
@@ -330,7 +330,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 							|| !directory.getAbsoluteFile().equals(project.getLocation().toFile().getAbsoluteFile()))) {
 						projectNameError = Messages.NewCargoProjectWizardPage_projectNameAlreadyUsed;
 					}
-				} catch (IllegalArgumentException ex) {
+				} catch (IllegalArgumentException _) {
 					projectNameError = Messages.NewCargoProjectWizardPage_invalidProjectName;
 				}
 			}
@@ -390,7 +390,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		locationControlDecoration = new ControlDecoration(locationText, SWT.TOP | SWT.LEFT);
 		locationControlDecoration.setImage(errorImage);
 		locationControlDecoration.setShowOnlyOnFocus(true);
-		locationText.addModifyListener(e -> {
+		locationText.addModifyListener(_ -> {
 			updateDirectory(locationText.getText());
 			setPageComplete(isPageComplete());
 		});
@@ -398,7 +398,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		Button browseButton = new Button(container, SWT.NONE);
 		browseButton.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false, 1, 1));
 		browseButton.setText(Messages.NewCargoProjectWizardPage_browse);
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			DirectoryDialog dialog = new DirectoryDialog(browseButton.getShell());
 			String path = dialog.open();
 			if (path != null) {
@@ -426,11 +426,11 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		try (InputStream iconStream = getClass().getResourceAsStream("/icons/link_obj.png")) { //$NON-NLS-1$
 			Image linkImage = new Image(linkButton.getDisplay(), iconStream);
 			linkButton.setImage(linkImage);
-			linkButton.addDisposeListener(e -> linkImage.dispose());
+			linkButton.addDisposeListener(_ -> linkImage.dispose());
 		} catch (IOException e) {
 			CorrosionPlugin.logError(e);
 		}
-		linkButton.addSelectionListener(widgetSelectedAdapter(s -> {
+		linkButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			isDirectoryAndProjectLinked = linkButton.getSelection();
 			projectNameText.setEnabled(!linkButton.getSelection());
 			projectNameLabel.setEnabled(!linkButton.getSelection());
@@ -449,7 +449,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		projectNameControlDecoration = new ControlDecoration(projectNameText, SWT.TOP | SWT.LEFT);
 		projectNameControlDecoration.setImage(errorImage);
 		projectNameControlDecoration.setShowOnlyOnFocus(true);
-		projectNameText.addModifyListener(e -> {
+		projectNameText.addModifyListener(_ -> {
 			updateProjectName();
 			setPageComplete(isPageComplete());
 		});
@@ -498,7 +498,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		binCheckBox.setSelection(true);
 		binCheckBox.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 3, 1));
 		// cargo checks a binary name with more rules than a library name
-		binCheckBox.addSelectionListener(widgetSelectedAdapter(e -> setPageComplete(isPageComplete())));
+		binCheckBox.addSelectionListener(widgetSelectedAdapter(_ -> setPageComplete(isPageComplete())));
 	}
 
 	private Button vcsCheckBox;
@@ -512,7 +512,7 @@ public class NewCargoProjectWizardPage extends WizardPage {
 		vcsCheckBox = new Button(container, SWT.CHECK);
 		vcsCheckBox.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 3, 1));
 		vcsCheckBox.setText(Messages.NewCargoProjectWizardPage_useVCS);
-		vcsCheckBox.addSelectionListener(widgetSelectedAdapter(s -> {
+		vcsCheckBox.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Boolean shouldBeEnabled = vcsCheckBox.getSelection();
 			gitRadioButton.setEnabled(shouldBeEnabled);
 			hgRadioButton.setEnabled(shouldBeEnabled);

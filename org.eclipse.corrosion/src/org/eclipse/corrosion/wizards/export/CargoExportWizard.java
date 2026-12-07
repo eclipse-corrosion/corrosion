@@ -20,8 +20,7 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.jobs.IJobChangeEvent;
-import org.eclipse.core.runtime.jobs.JobChangeAdapter;
+import org.eclipse.core.runtime.jobs.IJobChangeListener;
 import org.eclipse.corrosion.CommandJob;
 import org.eclipse.corrosion.CorrosionPlugin;
 import org.eclipse.corrosion.Messages;
@@ -92,18 +91,15 @@ public class CargoExportWizard extends Wizard implements IExportWizard {
 				Messages.CargoExportWizard_cannotCreateProject, Messages.CargoExportWizard_cannotCreateProject_details,
 				0);
 		packageCommandJob.setUser(true);
-		packageCommandJob.addJobChangeListener(new JobChangeAdapter() {
-			@Override
-			public void done(final IJobChangeEvent event) {
-				if (event.getResult() == Status.OK_STATUS) {
-					try {
-						project.refreshLocal(IResource.DEPTH_INFINITE, null);
-					} catch (CoreException e) {
-						CorrosionPlugin.logError(e);
-					}
+		packageCommandJob.addJobChangeListener(IJobChangeListener.onDone(event -> {
+			if (event.getResult() == Status.OK_STATUS) {
+				try {
+					project.refreshLocal(IResource.DEPTH_INFINITE, null);
+				} catch (CoreException e) {
+					CorrosionPlugin.logError(e);
 				}
 			}
-		});
+		}));
 		packageCommandJob.schedule();
 		return true;
 	}

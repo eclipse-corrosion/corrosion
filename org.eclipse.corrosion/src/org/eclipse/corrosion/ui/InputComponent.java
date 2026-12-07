@@ -81,7 +81,7 @@ public class InputComponent {
 		variableButton = new Button(container, SWT.NONE);
 		variableButton.setText(Messages.LaunchUI_variables);
 		variableButton.setLayoutData(new GridData(SWT.RIGHT, SWT.TOP, false, false));
-		variableButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		variableButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			StringVariableSelectionDialog variableSelector = new StringVariableSelectionDialog(
 					variableButton.getShell());
 			int returnCode = variableSelector.open();
@@ -95,7 +95,7 @@ public class InputComponent {
 
 	public void createProjectSelection() {
 		createSelectionButton();
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ListSelectionDialog dialog = new ListSelectionDialog(browseButton.getShell(),
 					ResourcesPlugin.getWorkspace().getRoot(), new BaseWorkbenchContentProvider(),
 					new WorkbenchLabelProvider(), this.labelString);
@@ -111,7 +111,7 @@ public class InputComponent {
 
 	public void createResourceSelection(Supplier<IAdaptable> rootSupplier) {
 		createSelectionButton();
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ResourceSelectionDialog dialog = new ResourceSelectionDialog(browseButton.getShell(), rootSupplier.get(),
 					this.labelString);
 			dialog.setTitle(Messages.LaunchUI_selection);
@@ -126,7 +126,7 @@ public class InputComponent {
 
 	public void createContainerSelection(Supplier<IContainer> containerSupplier) {
 		createSelectionButton();
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ContainerSelectionDialog dialog = new ContainerSelectionDialog(browseButton.getShell(),
 					containerSupplier.get(), true, this.labelString);
 			dialog.setTitle(Messages.LaunchUI_selection);
@@ -141,7 +141,7 @@ public class InputComponent {
 
 	public void createFileSelection() {
 		createSelectionButton();
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			FileDialog dialog = new FileDialog(browseButton.getShell());
 			String path = dialog.open();
 			if (path != null) {
@@ -153,7 +153,7 @@ public class InputComponent {
 
 	public void createFolderSelection() {
 		createSelectionButton();
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			DirectoryDialog dialog = new DirectoryDialog(browseButton.getShell());
 			String path = dialog.open();
 			if (path != null) {

@@ -200,7 +200,7 @@ public class RustManager {
 					IEditorInput input;
 					try {
 						input = editor.getEditorInput();
-					} catch (PartInitException e) {
+					} catch (PartInitException _) {
 						continue;
 					}
 					// Should use ContentType detection instead

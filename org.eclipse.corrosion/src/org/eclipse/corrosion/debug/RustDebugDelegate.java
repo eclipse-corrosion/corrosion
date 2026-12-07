@@ -19,8 +19,8 @@ import static org.eclipse.corrosion.debug.DebugUtil.getDefaultExecutablePath;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.cdt.debug.core.ICDTLaunchConfigurationConstants;
 import org.eclipse.cdt.dsf.debug.sourcelookup.DsfSourceLookupDirector;
@@ -264,7 +264,7 @@ public class RustDebugDelegate extends GdbLaunchDelegate implements ILaunchShort
 			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_PROGRAM_NAME, getDefaultExecutablePath(project)); // $NON-NLS-1$
 			wc.setAttribute(ICDTLaunchConfigurationConstants.ATTR_DEBUGGER_STOP_AT_MAIN, false);
 			wc.setAttribute(IGDBLaunchConfigurationConstants.ATTR_DEBUG_NAME, RustManager.getDefaultDebugger());
-			wc.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Collections.emptyMap());
+			wc.setAttribute(ILaunchManager.ATTR_ENVIRONMENT_VARIABLES, Map.of());
 		}
 		return launchConfiguration;
 	}

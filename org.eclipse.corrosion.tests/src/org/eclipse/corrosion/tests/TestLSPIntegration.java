@@ -88,11 +88,11 @@ class TestLSPIntegration extends AbstractCorrosionTest {
 						// sufficient.
 						return marker.getType().contains("lsp4e")
 								&& marker.getAttribute(IMarker.SEVERITY, -1) == IMarker.SEVERITY_ERROR;
-					} catch (CoreException ex) {
+					} catch (CoreException _) {
 						return false;
 					}
 				});
-			} catch (Exception e) {
+			} catch (Exception _) {
 				return false;
 			}
 		});
@@ -106,7 +106,7 @@ class TestLSPIntegration extends AbstractCorrosionTest {
 				.filter(mapping -> mapping.getValue().id.startsWith("org.eclipse.corrosion")) //$NON-NLS-1$
 				.map(mapping -> "%s (user enabled: %s)".formatted(mapping.getValue().id, mapping.isUserEnabled())) //$NON-NLS-1$
 				.collect(joining(", ")); //$NON-NLS-1$
-		String servers = LanguageServiceAccessor.getStartedWrappers(capabilities -> true, true).stream()
+		String servers = LanguageServiceAccessor.getStartedWrappers(_ -> true, true).stream()
 				.map(wrapper -> "%s (active: %s, startup failed: %s)".formatted(wrapper.serverDefinition.id, //$NON-NLS-1$
 						wrapper.isActive(), wrapper.startupFailed()))
 				.collect(joining(", ")); //$NON-NLS-1$

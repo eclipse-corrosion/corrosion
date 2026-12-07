@@ -12,11 +12,11 @@
  *******************************************************************************/
 package org.eclipse.corrosion.edit;
 
+import static org.eclipse.swt.events.SelectionListener.widgetSelectedAdapter;
+
 import org.eclipse.corrosion.Messages;
 import org.eclipse.jface.preference.PreferencePage;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
@@ -41,36 +41,27 @@ public class TextEditorPreferencePage extends PreferencePage implements IWorkben
 
 		Link textEditorsLink = new Link(container, SWT.NONE);
 		textEditorsLink.setText(Messages.TextEditorPreferencePage_linkTextEditorsPref);
-		textEditorsLink.addSelectionListener(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
-					workbenchPreferenceContainer.openPage("org.eclipse.ui.preferencePages.GeneralTextEditor", null); //$NON-NLS-1$
-				}
+		textEditorsLink.addSelectionListener(widgetSelectedAdapter(_ -> {
+			if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
+				workbenchPreferenceContainer.openPage("org.eclipse.ui.preferencePages.GeneralTextEditor", null); //$NON-NLS-1$
 			}
-		});
+		}));
 
 		Link textMateLink = new Link(container, SWT.NONE);
 		textMateLink.setText(Messages.TextEditorPreferencePage_linkTextMatePref);
-		textMateLink.addSelectionListener(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
-					workbenchPreferenceContainer.openPage("org.eclipse.tm4e.ui.preferences.ThemePreferencePage", null); //$NON-NLS-1$
-				}
+		textMateLink.addSelectionListener(widgetSelectedAdapter(_ -> {
+			if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
+				workbenchPreferenceContainer.openPage("org.eclipse.tm4e.ui.preferences.ThemePreferencePage", null); //$NON-NLS-1$
 			}
-		});
+		}));
 
 		Link fontsLink = new Link(container, SWT.NONE);
 		fontsLink.setText(Messages.TextEditorPreferencePage_linkColorAndFontsPref);
-		fontsLink.addSelectionListener(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent e) {
-				if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
-					workbenchPreferenceContainer.openPage("org.eclipse.ui.preferencePages.ColorsAndFonts", null); //$NON-NLS-1$
-				}
+		fontsLink.addSelectionListener(widgetSelectedAdapter(_ -> {
+			if (getContainer() instanceof IWorkbenchPreferenceContainer workbenchPreferenceContainer) {
+				workbenchPreferenceContainer.openPage("org.eclipse.ui.preferencePages.ColorsAndFonts", null); //$NON-NLS-1$
 			}
-		});
+		}));
 
 		return parent;
 	}

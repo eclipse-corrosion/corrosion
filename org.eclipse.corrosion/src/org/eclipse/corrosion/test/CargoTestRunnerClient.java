@@ -249,7 +249,7 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 			if (!this.monitoringDebuggedPrograms) {
 				this.monitoringDebuggedPrograms = true;
 				inputStream = debuggedTestProgramsStream(launch);
-				Job.createSystem("Monitor debugged test programs", (ICoreRunnable) monitor -> run(inputStream)) //$NON-NLS-1$
+				Job.createSystem("Monitor debugged test programs", (ICoreRunnable) _ -> run(inputStream)) //$NON-NLS-1$
 						.schedule(100);
 			}
 			return null;
@@ -257,7 +257,7 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 		this.process = launch.getProcesses()[0];
 		if (this.process != null && this.inputStream == null) {
 			inputStream = toInputStream(process, false);
-			Job.createSystem("Monitor test process", (ICoreRunnable) monitor -> run(inputStream)) //$NON-NLS-1$
+			Job.createSystem("Monitor test process", (ICoreRunnable) _ -> run(inputStream)) //$NON-NLS-1$
 					.schedule(100);
 			// TODO schedule(100) is a workaround because we need to wait for listeners to
 			// be plugged in, but
@@ -288,7 +288,7 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 					IProcess next;
 					try {
 						next = DebuggedTestPrograms.next(launch);
-					} catch (InterruptedException e) {
+					} catch (InterruptedException _) {
 						Thread.currentThread().interrupt();
 						return false;
 					}
@@ -343,7 +343,7 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 		}
 
 		List<Integer> content = Collections.synchronizedList(new LinkedList<>());
-		monitor.addListener((text, progresMonitor) -> text.chars().forEach(content::add));
+		monitor.addListener((text, _) -> text.chars().forEach(content::add));
 		byte[] initialContent = monitor.getContents().getBytes();
 		for (int i = initialContent.length - 1; i >= 0; i--) {
 			content.add(0, Integer.valueOf(initialContent[i]));
@@ -358,7 +358,7 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 					}
 					try {
 						Thread.sleep(20, 0);
-					} catch (InterruptedException e) {
+					} catch (InterruptedException _) {
 						Thread.currentThread().interrupt();
 					}
 				}
@@ -422,10 +422,11 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 		int ch;
 		while ((ch = in.read()) != -1) {
 			switch (ch) {
-			case '\n':
+			case '\n' -> {
 				fLastLineDelimiter = "\n"; //$NON-NLS-1$
 				return buf.toString();
-			case '\r':
+			}
+			case '\r' -> {
 				ch = in.read();
 				if (ch == '\n') {
 					fLastLineDelimiter = "\r\n"; //$NON-NLS-1$
@@ -434,13 +435,12 @@ public class CargoTestRunnerClient implements ITestRunnerClient {
 					fLastLineDelimiter = "\r"; //$NON-NLS-1$
 				}
 				return buf.toString();
-			default:
-				buf.append((char) ch);
-				break;
+			}
+			default -> buf.append((char) ch);
 			}
 		}
 		fLastLineDelimiter = null;
-		if (buf.length() == 0) {
+		if (buf.isEmpty()) {
 			return null;
 		}
 		return buf.toString();

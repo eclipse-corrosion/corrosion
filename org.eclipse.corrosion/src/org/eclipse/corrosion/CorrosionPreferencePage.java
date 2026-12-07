@@ -26,9 +26,8 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.jobs.IJobChangeEvent;
+import org.eclipse.core.runtime.jobs.IJobChangeListener;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.core.runtime.jobs.JobChangeAdapter;
 import org.eclipse.core.variables.IStringVariableManager;
 import org.eclipse.core.variables.VariablesPlugin;
 import org.eclipse.corrosion.ui.InputComponent;
@@ -73,7 +72,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		container.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true, 4, 1));
 
 		rustupInput = new InputComponent(container, Messages.CorrosionPreferencePage_Rustup,
-				e -> setValid(isPageValid()));
+				_ -> setValid(isPageValid()));
 		rustupInput.createComponent();
 		rustupInput.createVariableSelection();
 		rustupInput.createFileSelection();
@@ -92,16 +91,16 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		rustupToolchainCombo.add("stable"); //$NON-NLS-1$
 		rustupToolchainCombo.add("beta"); //$NON-NLS-1$
 		rustupToolchainCombo.add("nightly"); //$NON-NLS-1$
-		rustupToolchainCombo.addSelectionListener(widgetSelectedAdapter(e -> setValid(isPageValid())));
-		rustupToolchainCombo.addModifyListener(e -> setValid(isPageValid()));
+		rustupToolchainCombo.addSelectionListener(widgetSelectedAdapter(_ -> setValid(isPageValid())));
+		rustupToolchainCombo.addModifyListener(_ -> setValid(isPageValid()));
 
-		cargoInput = new InputComponent(container, Messages.CorrosionPreferencePage_caro, e -> setValid(isPageValid()));
+		cargoInput = new InputComponent(container, Messages.CorrosionPreferencePage_caro, _ -> setValid(isPageValid()));
 		cargoInput.createComponent();
 		cargoInput.createVariableSelection();
 		cargoInput.createFileSelection();
 
 		sysrootInput = new InputComponent(container, Messages.CorrosionPreferencePage_sysrootPath,
-				e -> setValid(isPageValid()));
+				_ -> setValid(isPageValid()));
 		sysrootInput.createComponent();
 		sysrootInput.createVariableSelection();
 		sysrootInput.createFileSelection();
@@ -109,7 +108,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		new Composite(container, SWT.NONE).setLayoutData(new GridData(0, 0));
 		installButton = new Button(container, SWT.PUSH);
 		installButton.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
-		installButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		installButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (Platform.getOS().equals(Platform.OS_WIN32)) {
 				Program.launch("https://rustup.rs/"); //$NON-NLS-1$
 			} else {
@@ -118,7 +117,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		}));
 
 		workingDirectoryInput = new InputComponent(container, Messages.LaunchUI_workingDirectory,
-				e -> setValid(isPageValid()));
+				_ -> setValid(isPageValid()));
 		workingDirectoryInput.createComponent();
 		workingDirectoryInput.createVariableSelection();
 		workingDirectoryInput.createFolderSelection();
@@ -126,7 +125,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		new Composite(container, SWT.NONE).setLayoutData(new GridData(SWT.FILL, SWT.FILL, false, false, 4, 1));
 
 		rlsInput = new InputComponent(container, Messages.CorrosionPreferencePage_rlsPath,
-				e -> setValid(isPageValid()));
+				_ -> setValid(isPageValid()));
 		rlsInput.createComponent();
 		rlsInput.createVariableSelection();
 		rlsInput.createFileSelection();
@@ -134,7 +133,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		Button dlAndInstallRustAnalyzerButton = new Button(container, SWT.PUSH);
 		dlAndInstallRustAnalyzerButton.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, true, false, 3, 1));
 		dlAndInstallRustAnalyzerButton.setText(Messages.CorrosionPreferencePage_downloadRustAnalyzer);
-		dlAndInstallRustAnalyzerButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		dlAndInstallRustAnalyzerButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			dlAndInstallRustAnalyzerButton.setEnabled(false);
 			dlAndInstallRustAnalyzerButton.setText(Messages.CorrosionPreferencePage_downloadingRustAnalyzer);
 			dlAndInstallRustAnalyzerButton.getParent().layout(new Control[] { dlAndInstallRustAnalyzerButton });
@@ -164,7 +163,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		}));
 
 		rlsConfigurationPathInput = new InputComponent(container, Messages.CorrosionPreferencePage_rlsConfigurationPath,
-				e -> setValid(isPageValid()));
+				_ -> setValid(isPageValid()));
 		rlsConfigurationPathInput.createComponent();
 		rlsConfigurationPathInput.createVariableSelection();
 		rlsConfigurationPathInput.createFileSelection();
@@ -276,7 +275,7 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 		IStringVariableManager manager = VariablesPlugin.getDefault().getStringVariableManager();
 		try {
 			return manager.performStringSubstitution(unparsedString);
-		} catch (CoreException e) {
+		} catch (CoreException _) {
 			return unparsedString;
 		}
 	}
@@ -346,33 +345,27 @@ public class CorrosionPreferencePage extends PreferencePage implements IWorkbenc
 				Messages.CorrosionPreferencePage_cannotInstallRustupCargo,
 				Messages.CorrosionPreferencePage_cannotInstallRustupCargo_details, 15);
 		String toolchain = rustupToolchainCombo.getText();
-		installCommandJob.addJobChangeListener(new JobChangeAdapter() {
-			@Override
-			public void done(final IJobChangeEvent event) {
-				if (event.getResult() == Status.OK_STATUS) {
-					CorrosionPreferenceInitializer initializer = new CorrosionPreferenceInitializer();
-					initializer.initializeDefaultPreferences();
-					Job setDefaultToolchainJob = RustManager
-							.setDefaultToolchain(toolchain.isEmpty() ? "stable" : toolchain); //$NON-NLS-1$
-					setDefaultToolchainJob.addJobChangeListener(new JobChangeAdapter() {
-						@Override
-						public void done(final IJobChangeEvent event) {
-							installInProgress = false;
-							Display.getDefault().asyncExec(() -> {
-								if (installButton.isDisposed()) {
-									return;
-								}
-								setInstallRequired(false);
-								performDefaults();
-								setValid(isPageValid());
-							});
-						}
-					});
-				} else {
+		installCommandJob.addJobChangeListener(IJobChangeListener.onDone(event -> {
+			if (event.getResult() == Status.OK_STATUS) {
+				CorrosionPreferenceInitializer initializer = new CorrosionPreferenceInitializer();
+				initializer.initializeDefaultPreferences();
+				Job setDefaultToolchainJob = RustManager
+						.setDefaultToolchain(toolchain.isEmpty() ? "stable" : toolchain); //$NON-NLS-1$
+				setDefaultToolchainJob.addJobChangeListener(IJobChangeListener.onDone(_ -> {
 					installInProgress = false;
-				}
+					Display.getDefault().asyncExec(() -> {
+						if (installButton.isDisposed()) {
+							return;
+						}
+						setInstallRequired(false);
+						performDefaults();
+						setValid(isPageValid());
+					});
+				}));
+			} else {
+				installInProgress = false;
 			}
-		});
+		}));
 		installInProgress = true;
 		installCommandJob.schedule();
 	}

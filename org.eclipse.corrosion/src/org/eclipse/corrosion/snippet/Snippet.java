@@ -68,7 +68,7 @@ public class Snippet {
 			return replacementLines[0];
 		} else if (replacementLines.length > 1) {
 			for (String line : replacementLines) {
-				if (responseBuilder.length() == 0) {
+				if (responseBuilder.isEmpty()) {
 					responseBuilder.append(line);
 					continue;
 				}

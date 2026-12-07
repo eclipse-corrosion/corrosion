@@ -17,7 +17,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
@@ -50,7 +49,7 @@ public class CargoTools {
 					line = in.readLine();
 				}
 				if (line == null) {
-					return Collections.emptyList();
+					return List.of();
 				}
 				List<CLIOption> options = new ArrayList<>();
 				List<String> currentOptionLines = new ArrayList<>();
@@ -74,8 +73,8 @@ public class CargoTools {
 				}
 				return options;
 			}
-		} catch (IOException e) {
-			return Collections.emptyList();
+		} catch (IOException _) {
+			return List.of();
 		}
 	}
 

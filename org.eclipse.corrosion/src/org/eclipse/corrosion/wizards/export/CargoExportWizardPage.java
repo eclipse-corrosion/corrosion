@@ -105,7 +105,7 @@ public class CargoExportWizardPage extends WizardPage {
 		if (project != null) {
 			projectText.setText(project.getName());
 		}
-		projectText.addModifyListener(e -> {
+		projectText.addModifyListener(_ -> {
 			if (!projectText.getText().isEmpty()) {
 				project = ResourcesPlugin.getWorkspace().getRoot().getProject(projectText.getText());
 			} else {
@@ -119,7 +119,7 @@ public class CargoExportWizardPage extends WizardPage {
 		Button browseButton = new Button(container, SWT.NONE);
 		browseButton.setText(Messages.CargoExportWizardPage_browse);
 		browseButton.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false));
-		browseButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ListSelectionDialog dialog = new ListSelectionDialog(browseButton.getShell(),
 					ResourcesPlugin.getWorkspace().getRoot(), new BaseWorkbenchContentProvider(),
 					new WorkbenchLabelProvider(), Messages.CargoExportWizardPage_selectProject);

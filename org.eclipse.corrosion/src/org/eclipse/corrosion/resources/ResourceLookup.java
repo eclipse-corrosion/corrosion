@@ -16,7 +16,6 @@ package org.eclipse.corrosion.resources;
 
 import java.net.URI;
 import java.util.Arrays;
-import java.util.Collections;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -162,7 +161,7 @@ public class ResourceLookup {
 	 * Files of preferred project <br>
 	 */
 	public static void sortFilesByRelevance(IFile[] filesToSort, final IProject preferredProject) {
-		Collections.sort(Arrays.asList(filesToSort), (f1, f2) -> {
+		Arrays.sort(filesToSort, (f1, f2) -> {
 			int r1 = FileRelevance.getRelevance(f1, preferredProject);
 			int r2 = FileRelevance.getRelevance(f2, preferredProject);
 
