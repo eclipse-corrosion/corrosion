@@ -2,7 +2,9 @@
 
 ## Upcoming Release
 
+#### No standalone IDE product
 
+Corrosion no longer builds the "Eclipse IDE for Rust Developers" download. Install Corrosion into an Eclipse IDE from the p2 repository or the Eclipse Marketplace.
 
 ## Completed releases
 

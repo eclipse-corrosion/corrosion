@@ -9,10 +9,6 @@ Corrosion is a Rust development plugin for the Eclipse IDE, providing a rich edi
 
 ### Corrosion
 
-Download a fully-fledged Eclipse IDE for Rust development from [Corrosion download area](https://download.eclipse.org/corrosion/snapshots/products/).
-
-*OR*
-
 With Eclipse IDE properly installed on your machine, just click [Here](https://mickaelistria.github.io/redirctToEclipseIDECloneCommand/redirectToMarketplace.html?entryId=3835145)
 
 *OR*
