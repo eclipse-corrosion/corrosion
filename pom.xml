@@ -14,7 +14,6 @@
 		<module>org.eclipse.corrosion</module>
 		<module>org.eclipse.corrosion.tests</module>
 		<module>org.eclipse.corrosion.feature</module>
-		<module>org.eclipse.corrosion.product.branding</module>
 		<module>repository</module>
 	</modules>
 	<build>
