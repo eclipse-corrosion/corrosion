@@ -15,8 +15,8 @@ package org.eclipse.corrosion.wizards.newproject;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -154,7 +154,7 @@ public class NewCargoProjectWizard extends Wizard implements INewWizard {
 						createProject(projectName, location, mainFileName, monitor);
 					} else {
 						StringBuilder errorOutput = new StringBuilder();
-						try (BufferedReader in = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
+						try (BufferedReader in = process.errorReader(StandardCharsets.UTF_8)) {
 							String errorLine;
 							while ((errorLine = in.readLine()) != null) {
 								errorOutput.append(errorLine + '\n');

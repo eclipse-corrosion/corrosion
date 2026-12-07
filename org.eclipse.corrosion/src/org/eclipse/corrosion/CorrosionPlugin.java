@@ -16,8 +16,8 @@ package org.eclipse.corrosion;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -200,7 +200,7 @@ public class CorrosionPlugin extends AbstractUIPlugin {
 		try {
 			Process process = getProcessForCommand(commandStrings);
 			if (process.waitFor() == 0) {
-				try (BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+				try (BufferedReader in = process.inputReader(StandardCharsets.UTF_8)) {
 					return in.readLine();
 				}
 			}
