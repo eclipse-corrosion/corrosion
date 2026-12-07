@@ -48,10 +48,43 @@ jobs:
         sudo apt-get update
         sudo apt-get install gdb
     - name: Build with Maven
-      run: xvfb-run mvn -U -V -ntp -e clean verify -Dtycho.showEclipseLog=true --file pom.xml
+      env:
+        # Sign only master builds; pull requests never get the key
+        GPG_PRIVATE_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'eclipse-corrosion/corrosion' && secrets.GPG_PRIVATE_KEY || '' }}
+        MAVEN_GPG_PASSPHRASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'eclipse-corrosion/corrosion' && secrets.GPG_PASSPHRASE || '' }}
+        GPG_KEY_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'eclipse-corrosion/corrosion' && secrets.GPG_KEY_ID || '' }}
+      run: |
+        SIGN_ARGS=""
+        if [ -n "$GPG_PRIVATE_KEY" ]; then
+          KEYRING=$(umask 077 && mktemp "$RUNNER_TEMP/secret-subkeys.XXXXXX")
+          trap 'rm -f "$KEYRING"' EXIT
+          printf '%s\n' "$GPG_PRIVATE_KEY" > "$KEYRING"
+          SIGN_ARGS="-Psign -Dtycho.pgp.signer.bc.secretKeys=$KEYRING -Dgpg.keyname=$GPG_KEY_ID"
+        else
+          echo "::notice::Not a master build, building without signing"
+        fi
+        xvfb-run mvn -U -V -ntp -e clean verify -Dtycho.showEclipseLog=true $SIGN_ARGS --file pom.xml
+        if [ -n "$SIGN_ARGS" ]; then
+          REPO=repository/target/repository
+          SIGNED=$(unzip -p "$REPO/artifacts.jar" | grep -c 'pgp.signatures' || true)
+          echo "::notice::$SIGNED p2 artifacts carry PGP signatures"
+          [ "$SIGNED" -gt 0 ]
+        fi
     - name: Upload p2 repository
       uses: actions/upload-artifact@v7
       with:
         name: corrosion-p2-repository
         path: repository/target/repository/
         if-no-files-found: error
+    - name: Deploy snapshots to download.eclipse.org
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'eclipse-corrosion/corrosion'
+      uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
+      with:
+        host: projects-storage.eclipse.org
+        username: ${{ secrets.SCP_USERNAME }}
+        key: ${{ secrets.SCP_KEY }}
+        passphrase: ${{ secrets.SCP_PASSPHRASE }}
+        source: "repository/target/repository/**"
+        target: "/home/data/httpd/download.eclipse.org/corrosion/snapshots/"
+        rm: true
+        strip_components: 3
