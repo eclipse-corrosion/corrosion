@@ -12,7 +12,7 @@ pipeline {
 		USER = "jenkins"
 	}
 	tools {
-        jdk 'temurin-jdk21-latest'
+        jdk 'temurin-jdk25-latest'
     }
 	stages {
 		stage('Prepare') {
