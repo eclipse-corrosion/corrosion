@@ -4,40 +4,40 @@
       <category name="org.eclipse.corrosion.category"/>
    </feature>
    <feature id="org.eclipse.tm4e.feature" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </feature>
    <bundle id="com.google.gson" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="com.google.guava" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="com.google.guava.failureaccess" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.eclipse.lsp4e" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.eclipse.lsp4j" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.eclipse.lsp4j.jsonrpc" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.jcodings" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.joni" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.commonmark" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.commonmark.ext-gfm-tables" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.eclipse.unittest.ui" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependecies.category"/>
+      <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="org.eclipse.corrosion.source" version="0.0.0">
       <category name="org.eclipse.corrosion.dev.category"/>
