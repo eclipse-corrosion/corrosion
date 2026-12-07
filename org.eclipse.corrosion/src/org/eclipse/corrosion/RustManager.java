@@ -15,11 +15,11 @@ package org.eclipse.corrosion;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -100,7 +100,7 @@ public class RustManager {
 			if (process.waitFor() != 0) {
 				return emptyResult;
 			}
-			try (BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			try (BufferedReader in = process.inputReader(StandardCharsets.UTF_8)) {
 				String line = in.readLine();
 				while (line != null) {
 					if (line.matches("^.*\\(default\\)$")) { //$NON-NLS-1$
@@ -230,7 +230,7 @@ public class RustManager {
 			if (process.waitFor() != 0) {
 				return toolchainsList;
 			}
-			try (BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+			try (BufferedReader in = process.inputReader(StandardCharsets.UTF_8)) {
 				String line = in.readLine();
 				while (line != null && !line.equals("active toolchain")) { //$NON-NLS-1$
 					String toolchain = ""; //$NON-NLS-1$
@@ -366,14 +366,11 @@ public class RustManager {
 	}
 
 	public static void decompressGzip(File input, File output) throws IOException {
-		output.delete();
-		try (GZIPInputStream in = new GZIPInputStream(new FileInputStream(input))) {
-			try (FileOutputStream out = new FileOutputStream(output)) {
-				in.transferTo(out);
-				output.setExecutable(true);
-				CorrosionPlugin.getDefault().getLog().info("UnGZipped to " + output); //$NON-NLS-1$
-				input.delete();
-			}
+		try (GZIPInputStream in = new GZIPInputStream(Files.newInputStream(input.toPath()))) {
+			Files.copy(in, output.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		}
+		output.setExecutable(true);
+		CorrosionPlugin.getDefault().getLog().info("UnGZipped to " + output); //$NON-NLS-1$
+		input.delete();
 	}
 }
