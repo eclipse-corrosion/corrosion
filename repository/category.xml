@@ -3,42 +3,16 @@
    <feature id="org.eclipse.corrosion.feature" version="0.0.0">
       <category name="org.eclipse.corrosion.category"/>
    </feature>
-   <feature id="org.eclipse.tm4e.feature" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </feature>
-   <bundle id="com.google.gson" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
    <bundle id="com.google.guava" version="0.0.0">
       <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
    <bundle id="com.google.guava.failureaccess" version="0.0.0">
       <category name="org.eclipse.corrosion.dependencies.category"/>
    </bundle>
-   <bundle id="org.eclipse.lsp4e" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.eclipse.lsp4j" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.eclipse.lsp4j.jsonrpc" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.jcodings" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.joni" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.commonmark" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.commonmark.ext-gfm-tables" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
-   <bundle id="org.eclipse.unittest.ui" version="0.0.0">
-      <category name="org.eclipse.corrosion.dependencies.category"/>
-   </bundle>
+   <repository-reference location="https://download.eclipse.org/eclipse/updates/latest/" enabled="true" />
+   <repository-reference location="https://download.eclipse.org/lsp4e/releases/latest/" enabled="true" />
+   <repository-reference location="https://download.eclipse.org/tm4e/releases/latest/" enabled="true" />
+   <repository-reference location="https://download.eclipse.org/tools/cdt/releases/latest/" enabled="true" />
    <category-def name="org.eclipse.corrosion.category" label="Corrosion: Rust edition in Eclipse IDE">
       <description>
          Corrosion enables Rust application development in the Eclipse IDE.
