@@ -8,6 +8,14 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -16,15 +24,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
-    - name: Set up JDK
-      uses: actions/setup-java@v6
-      with:
-        java-version: '25'
-        distribution: 'temurin'
+    - name: Use Java 25
+      run: |
+        echo "JAVA_HOME=$JAVA_HOME_25_X64" >> $GITHUB_ENV
+        echo "$JAVA_HOME_25_X64/bin" >> $GITHUB_PATH
     - name: Set up Maven
-      uses: stCarolas/setup-maven@v5.1
+      uses: stCarolas/setup-maven@12eb41b233df95d49b0c11fc1b5bc8312e5d4ce0 # v5.1
       with:
-        maven-version: 3.9.16
+        maven-version: 3.10.2
     - name: Cache local Maven repository
       uses: actions/cache@v6
       with:
@@ -32,13 +39,19 @@ jobs:
         key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
         restore-keys: |
           ${{ runner.os }}-maven-
-
-    - name: Set up rust-analyzer
+    - name: Set up rust-analyzer and gdb
       run: |
         rustup default stable
         rustup component add rust-analyzer
         rustup show
         rust-analyzer --version
-
+        sudo apt-get update
+        sudo apt-get install gdb
     - name: Build with Maven
-      run: sudo apt-get update;sudo apt-get install gdb;xvfb-run mvn -U -V -e -ntp clean install -Dtycho.showEclipseLog=true --file pom.xml
+      run: xvfb-run mvn -U -V -ntp -e clean verify -Dtycho.showEclipseLog=true --file pom.xml
+    - name: Upload p2 repository
+      uses: actions/upload-artifact@v7
+      with:
+        name: corrosion-p2-repository
+        path: repository/target/repository/
+        if-no-files-found: error

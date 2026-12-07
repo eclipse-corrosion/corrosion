@@ -8,6 +8,9 @@
 		<tycho-version>5.0.4</tycho-version>
 		<tycho.scmUrl>scm:git:https://github.com/eclipse-corrosion/corrosion.git</tycho.scmUrl>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Maven 3.10 sets a 1980 default, which Tycho would use as the build
+		     qualifier; a single character unsets it so qualifiers use the build time -->
+		<project.build.outputTimestamp>-</project.build.outputTimestamp>
 	</properties>
 
 	<modules>
